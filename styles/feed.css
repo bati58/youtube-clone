@@ -279,6 +279,94 @@
 }
 
 @media (max-width: 650px) {
+  .has-query #feed-title {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .has-query #feed-tools:not(:empty) {
+    margin: 8px 0 12px;
+  }
+
+  .search-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    scrollbar-width: none;
+  }
+
+  .search-filters select {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 0;
+    font-size: 13px;
+  }
+
+  .search-filters label {
+    margin-left: auto;
+    flex-wrap: nowrap;
+    min-width: 140px;
+  }
+
+  .library-shelf {
+    padding-top: 12px;
+  }
+
+  .library-strip {
+    gap: 12px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .library-strip > * {
+    flex-basis: clamp(156px, 46vw, 220px);
+  }
+
+  .library-strip .video-preview {
+    grid-template-columns: minmax(0, 1fr) 32px;
+    column-gap: 0;
+  }
+
+  .library-strip .thumbnail-row {
+    margin-bottom: 8px;
+    border-radius: 10px;
+  }
+
+  .library-strip .channel-picture,
+  .library-strip .video-stats,
+  .library-strip .icon-verified {
+    display: none;
+  }
+
+  .library-strip .video-title {
+    grid-column: 1;
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .library-strip .more-button {
+    grid-column: 2;
+    width: 36px;
+  }
+
+  .library-strip .video-info {
+    grid-column: 1 / -1;
+  }
+
+  .library-strip .video-author {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .shelf-heading {
+    margin-bottom: 6px;
+  }
+
   .profile-header {
     padding-block: 18px;
     gap: 14px;
@@ -302,10 +390,6 @@
     padding: 0 10px;
     font-size: 13px;
     gap: 4px;
-  }
-
-  .search-filters label {
-    margin: 0;
   }
 
   .channel-tabs {

@@ -77,6 +77,11 @@ window.cards = (() => {
       );
     }
     ui.showPopover(button);
+    if (ui.mobile.matches) {
+      menu.style.removeProperty('top');
+      menu.style.removeProperty('left');
+      return;
+    }
     const rect = button.getBoundingClientRect();
     const top =
       rect.bottom + menu.offsetHeight + 8 <= innerHeight
@@ -87,7 +92,7 @@ window.cards = (() => {
   }
 
   function closeMenu() {
-    if (!menu.hidden) ui.closePopover();
+    if (!menu.hidden && !ui.mobile.matches) ui.closePopover();
   }
   window.addEventListener('resize', closeMenu);
   window.addEventListener('scroll', closeMenu);

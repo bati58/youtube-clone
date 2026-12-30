@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Explore videos, music and Shorts on YouTube Clone." />
     <link rel="icon" href="icons/favicon.svg" />
     <link rel="preload" href="fonts/roboto.woff2" as="font" type="font/woff2" crossorigin />
@@ -32,6 +32,12 @@
     <div id="site-navigation"></div>
     <main class="feed" id="main-content" tabindex="-1">
       <div class="topics">
+        <button
+          id="explore-button"
+          aria-label="Explore and navigation"
+          aria-controls="sidebar"
+          aria-expanded="false"
+        ></button>
         <button
           id="previous-topics"
           class="scroll-button previous"

@@ -158,11 +158,16 @@
   function render() {
     const query = search.value.trim().toLowerCase();
     const home = section === 'home' && !channel;
+    document.body.classList.toggle('has-query', Boolean(query));
     const title = query
       ? 'Search results for “' + search.value.trim() + '”'
       : channel || sections[section];
+    const personal = ['channel', 'history', 'playlists', 'videos', 'later', 'liked'].includes(
+      section
+    );
     document.querySelectorAll('[data-section]').forEach((link) => {
-      if (!channel && !query && link.dataset.section === section)
+      const current = personal && link.closest('.bottom-nav') ? 'library' : section;
+      if (!channel && !query && link.dataset.section === current)
         link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });

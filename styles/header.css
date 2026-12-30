@@ -5,7 +5,7 @@
   grid-template-columns: minmax(172px, 1fr) minmax(0, 656px) minmax(225px, 1fr);
   align-items: center;
   gap: 24px;
-  padding: 0 24px 0 16px;
+  padding: env(safe-area-inset-top) 24px 0 16px;
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
@@ -292,53 +292,145 @@
   }
 }
 
-@media (max-width: 650px) {
+@media (max-width: 790px), (max-width: 1000px) and (max-height: 500px) {
   .header {
     display: flex;
     justify-content: space-between;
     gap: 4px;
-    padding: 0 8px;
+    padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
   }
 
   .left-section,
   .right-section {
-    gap: 2px;
+    gap: 0;
+  }
+
+  .header .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  #account-button .avatar {
+    width: 28px;
+    height: 28px;
+  }
+
+  #notifications-button {
+    order: -1;
+  }
+
+  body:has(.topics:not([hidden])):not(.sidebar-open) #menu-button {
+    display: none;
   }
 
   .brand,
   .brand img {
-    width: 90px;
+    width: 93px;
     height: 20px;
   }
 
-  .middle-section,
-  #create-button,
-  .searching .left-section,
-  .searching .right-section {
-    display: none;
+  body:has(.topics:not([hidden])) .brand {
+    margin-left: 6px;
   }
 
-  #search-open,
-  .searching #search-back,
-  .searching .middle-section {
-    display: flex;
-  }
-
-  .searching .middle-section {
+  .middle-section {
     flex: 1;
     gap: 4px;
   }
 
+  .middle-section,
+  #create-button,
+  :is(.searching, .has-query) .left-section,
+  :is(.searching, .has-query) .right-section {
+    display: none;
+  }
+
+  #search-open,
+  :is(.searching, .has-query) #search-back,
+  :is(.searching, .has-query) .middle-section {
+    display: flex;
+  }
+
+  .search-form {
+    height: 36px;
+  }
+
+  #search-input,
   .search-button {
-    width: 44px;
+    background: var(--soft);
+    border: 0;
+    box-shadow: none;
+  }
+
+  #search-input {
+    padding-inline: 14px 0;
+  }
+
+  .search-form:focus-within {
+    outline: 1px solid var(--accent);
+    border-radius: 24px;
+  }
+
+  .search-button {
+    width: 40px;
+  }
+
+  .voice-search-button {
+    background: transparent;
   }
 
   .popover {
     right: 3vw;
+    overscroll-behavior: contain;
+  }
+
+  body:has(#popover-backdrop:not([hidden])) {
+    overflow: hidden;
+  }
+
+  #video-menu,
+  #notifications-panel,
+  .dialog.sheet {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - var(--header-height));
+    border-radius: 20px 20px 0 0;
+    box-shadow: none;
+    margin: 0;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  #account-panel::before,
+  .video-menu::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 8px;
+    background: var(--border);
+    margin: 0 auto 8px;
+  }
+
+  .video-menu > :is(button, a) {
+    min-height: 48px;
+    font-size: 15px;
   }
 
   .dialog {
-    padding: 20px 16px;
+    padding: 20px 16px max(20px, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+
+  .modal {
+    padding: var(--header-height) 0 0;
+    align-items: end;
+  }
+
+  .modal .dialog {
+    width: 100%;
+    max-height: calc(100dvh - var(--header-height));
+    border-radius: 20px 20px 0 0;
   }
 }
 
@@ -382,22 +474,34 @@
   width: 20px;
 }
 
-#account-backdrop {
+#popover-backdrop {
   display: none;
 }
 
-@media (max-width: 650px) {
-  #account-backdrop:not([hidden]) {
+@media (max-width: 790px), (max-width: 1000px) and (max-height: 500px) {
+  #popover-backdrop:not([hidden]) {
     display: block;
     position: fixed;
     inset: 0;
     z-index: 55;
+    background: rgb(0 0 0 / 45%);
+    touch-action: none;
   }
 
   #search-options {
     position: fixed;
     top: var(--header-height);
     max-height: calc(100dvh - var(--header-height));
-    border-radius: 0 0 12px 12px;
+    height: calc(100dvh - var(--header-height));
+    border-radius: 0;
+    overscroll-behavior: contain;
+  }
+
+  #search-options [role="option"] {
+    min-height: 48px;
+  }
+
+  #search-options button {
+    padding: 10px;
   }
 }

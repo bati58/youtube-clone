@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Explore videos, music and Shorts on YouTube Clone." />
     <link rel="icon" href="icons/favicon.svg" />
     <link rel="preload" href="fonts/roboto.woff2" as="font" type="font/woff2" crossorigin />
@@ -36,6 +36,14 @@
         <div id="video-player" class="video-player"></div>
         <div class="watch-details">
           <h1 id="video-title"></h1>
+          <button
+            class="details-toggle"
+            aria-expanded="false"
+            aria-controls="video-description"
+            hidden
+          >
+            <span></span><strong>…more</strong>
+          </button>
           <div class="video-meta">
             <div class="channel-section">
               <a id="watch-channel">
@@ -76,11 +84,15 @@
               </div>
             </div>
           </div>
-          <div class="video-description">
+          <div class="video-description" id="video-description">
             <strong id="video-stats"></strong>
             <p id="description"></p>
             <a id="external-link" target="_blank" rel="noopener">Watch on YouTube</a>
           </div>
+          <button class="comments-preview" aria-haspopup="dialog" hidden>
+            <strong>Comments <span></span></strong>
+            <span class="preview-body"><img class="avatar" alt="" /><span></span></span>
+          </button>
           <section class="comments" aria-label="Comments">
             <h2 id="comment-count">Comments</h2>
             <form id="comment-form">

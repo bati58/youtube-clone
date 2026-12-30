@@ -14,6 +14,7 @@ Use a local HTTP server for playback and consistent storage between pages. The s
 - Open a video's menu to save it to Watch later or a custom playlist, add it to the queue, share its YouTube link or browse its channel. Start playback from the queue to advance automatically. **Play all** replaces the queue with the selected playlist.
 - Open **You** for history, playlists, Watch later and liked videos. Choose **Your channel** to customize your profile or manage local videos.
 - Use the arrows beside **You**, **Subscriptions**, **Explore** and **More from YouTube** to collapse or expand each group. The sidebar remembers your choices for each profile.
+- On a phone, tap the compass next to the Home topics to open the sidebar. Tap **…more** on a video for details or open **Comments** to read and post comments. Swipe up or down on a Short’s preview to switch clips. During playback, use the previous and next buttons below the player.
 - Select **Create** to add a YouTube link and an optional thumbnail. Remove added links from the **Your videos** menu.
 - On the watch page, use `T` for theater mode on desktop. Use the up and down arrow keys to browse Shorts. Press `?` for keyboard shortcuts.
 

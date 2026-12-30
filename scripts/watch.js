@@ -58,6 +58,7 @@
     }
   }
   function play() {
+    if (short) document.body.classList.remove('short-poster');
     const frame = document.createElement('iframe');
     frame.title = video.title;
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -86,13 +87,22 @@
   poster.append(image);
   poster.onclick = play;
   player.append(poster);
-  if (playback.get('queue') === '1') play();
 
   title.textContent = video.title;
   document.title = video.title + ' – YouTube Clone';
   byId('channel-name').textContent = video.author;
   if (video.verified) byId('channel-name').insertAdjacentHTML('beforeend', icon('verified'));
   byId('video-stats').textContent = video.stats;
+  const details = document.querySelector('.details-toggle');
+  details.querySelector('span').textContent = [video.author, video.stats]
+    .filter(Boolean)
+    .join(' • ');
+  details.onclick = () => {
+    const open = details.getAttribute('aria-expanded') !== 'true';
+    details.setAttribute('aria-expanded', String(open));
+    details.querySelector('strong').textContent = open ? 'Show less' : '…more';
+  };
+  details.hidden = false;
   byId('description').textContent = video.description || (video.topics || []).join(' • ');
   byId('external-link').href = video.href;
   byId('external-link').insertAdjacentHTML('beforeend', icon('open'));
@@ -129,7 +139,10 @@
   }
 
   if (short) {
-    document.body.classList.add('watch-short');
+    document.body.classList.add('watch-short', 'short-poster');
+    document
+      .querySelector('.bottom-nav [data-section="shorts"]')
+      .setAttribute('aria-current', 'page');
     const index = shorts.indexOf(short);
     const next = shorts[(index + 1) % shorts.length];
     const prev = shorts[(index + shorts.length - 1) % shorts.length];
@@ -140,10 +153,34 @@
       <a class="pill" href="watch.html?id=${next.id}">Next Short${icon('next')}</a>
     </div>`
     );
+    let start;
+    poster.addEventListener(
+      'touchstart',
+      (event) => {
+        start = event.touches.length === 1 ? event.touches[0] : null;
+      },
+      { passive: true }
+    );
+    poster.addEventListener('touchend', (event) => {
+      if (!start || !ui.mobile.matches) return;
+      const end = event.changedTouches[0];
+      const dy = end.clientY - start.clientY;
+      if (Math.abs(dy) > 65 && Math.abs(dy) > Math.abs(end.clientX - start.clientX)) {
+        event.preventDefault();
+        document
+          .querySelector(
+            dy < 0 ? '.short-navigation a:last-child' : '.short-navigation a:first-child'
+          )
+          .click();
+      }
+      start = null;
+    });
   }
+  if (playback.get('queue') === '1') play();
   library.recordVisit(video);
   byId('channel-image').src = video.channelImage;
   byId('watch-channel').href = video.owned ? 'index.html#channel' : ui.channelUrl(video.author);
+  byId('watch-channel').setAttribute('aria-label', video.author);
   subscribe.hidden = Boolean(video.owned);
   toggle(
     subscribe,
@@ -250,6 +287,17 @@
   });
 
   const commentsKey = 'comments:' + id;
+  const preview = document.querySelector('.comments-preview');
+  if (short) preview.insertAdjacentHTML('afterbegin', icon('comment'));
+  preview.setAttribute('aria-label', 'Open comments');
+  const commentsSection = document.querySelector('.comments');
+  preview.querySelector('img').src = profiles.current.avatar;
+  preview.onclick = () => {
+    const modal = ui.dialog('Comments', '');
+    modal.classList.add('comments-dialog');
+    modal.append(commentsSection);
+    modal.addEventListener('close', () => preview.after(commentsSection));
+  };
   const list = byId('comments-list');
   const form = byId('comment-form');
   const input = byId('comment-input');
@@ -258,6 +306,8 @@
   const submit = form.querySelector('[type="submit"]');
   function renderComments() {
     const comments = library.readList(commentsKey);
+    preview.querySelector('strong span').textContent = comments.length;
+    preview.querySelector('.preview-body span').textContent = comments[0]?.text || 'Add a comment…';
     byId('comment-count').textContent =
       comments.length + (comments.length === 1 ? ' Comment' : ' Comments');
     list.replaceChildren();
@@ -306,4 +356,5 @@
     toast('Comment posted');
   };
   renderComments();
+  preview.hidden = false;
 })();

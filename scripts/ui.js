@@ -2,6 +2,7 @@ window.ui = (() => {
   const { icon, library, videos, profiles } = window;
   const byId = (id) => document.getElementById(id);
   const watching = document.body.classList.contains('watch-page');
+  const mobile = matchMedia('(max-width: 790px), (max-width: 1000px) and (max-height: 500px)');
   const mainLinks = [
     ['home', 'Home'],
     ['shorts', 'Shorts'],
@@ -58,7 +59,7 @@ window.ui = (() => {
           'back'
         )}</button>
         <form class="search-form" role="search" action="index.html">
-          <input id="search-input" maxlength="160" type="search" name="q" autocomplete="off" aria-label="Search" placeholder="Search" />
+          <input id="search-input" maxlength="160" type="search" name="q" autocomplete="off" enterkeyhint="search" aria-label="Search" placeholder="Search" />
           <button class="search-button" aria-label="Search" title="Search">${icon(
             'search'
           )}</button>
@@ -135,7 +136,7 @@ window.ui = (() => {
       )}</button></div>
       <div id="notifications-list"></div>
     </section>
-    <div id="account-backdrop" hidden></div>
+    <div id="popover-backdrop" hidden></div>
     <section class="popover" id="account-panel" aria-label="Account" hidden></section>
     `;
   byId('site-navigation').insertAdjacentHTML(
@@ -284,6 +285,11 @@ window.ui = (() => {
   updateChannels();
 
   const menuButton = byId('menu-button');
+  const exploreButton = byId('explore-button');
+  if (exploreButton) {
+    exploreButton.innerHTML = icon('compass');
+    exploreButton.onclick = () => menuButton.click();
+  }
   const scrim = document.querySelector('.scrim');
   const compact = window.matchMedia('(max-width: 1179px)');
   function syncSidebar() {
@@ -294,27 +300,39 @@ window.ui = (() => {
       !drawer && (small || document.body.classList.contains('sidebar-collapsed'))
     );
     menuButton.setAttribute('aria-expanded', String(!document.body.classList.contains('mini')));
+    exploreButton?.setAttribute('aria-expanded', String(drawer));
     scrim.hidden = !drawer;
     byId('main-content').inert = drawer || document.body.classList.contains('modal-open');
   }
   function closeDrawer() {
-    if (document.body.classList.contains('sidebar-open')) {
-      document.body.classList.remove('sidebar-open');
-      menuButton.focus();
-    }
+    const wasOpen = document.body.classList.contains('sidebar-open');
+    document.body.classList.remove('sidebar-open');
     syncSidebar();
+    if (wasOpen) {
+      const trigger = exploreButton?.offsetWidth ? exploreButton : menuButton;
+      trigger.focus({ preventScroll: true });
+    }
   }
   menuButton.onclick = () => {
+    if (document.body.classList.contains('sidebar-open')) return closeDrawer();
     document.body.classList.toggle(
       compact.matches || watching ? 'sidebar-open' : 'sidebar-collapsed'
     );
     syncSidebar();
+    if (document.body.classList.contains('sidebar-open')) {
+      byId('sidebar').querySelector('a').focus({ preventScroll: true });
+    }
   };
   scrim.onclick = closeDrawer;
   byId('sidebar').addEventListener('click', (event) => {
     if (event.target.closest('a')) closeDrawer();
   });
   compact.addEventListener('change', closeDrawer);
+  mobile.addEventListener('change', () => {
+    closePopover();
+    closeDrawer();
+    closeSearch();
+  });
   syncSidebar();
 
   let activeButton;
@@ -322,7 +340,7 @@ window.ui = (() => {
     if (!activeButton) return;
     const panel = byId(activeButton.getAttribute('aria-controls'));
     panel.hidden = true;
-    byId('account-backdrop').hidden = true;
+    byId('popover-backdrop').hidden = true;
     panel.dispatchEvent(new Event('panelclose'));
     activeButton.setAttribute('aria-expanded', 'false');
     if (restoreFocus) activeButton.focus();
@@ -336,7 +354,7 @@ window.ui = (() => {
     const panel = byId(button.getAttribute('aria-controls'));
     activeButton = button;
     panel.hidden = false;
-    byId('account-backdrop').hidden = panel.id !== 'account-panel';
+    byId('popover-backdrop').hidden = false;
     button.setAttribute('aria-expanded', 'true');
     panel.querySelector('a[href]:not([hidden]), button')?.focus({ preventScroll: true });
   }
@@ -369,7 +387,16 @@ window.ui = (() => {
     search.blur();
   }
   byId('search-open').onclick = openSearch;
-  byId('search-back').onclick = closeSearch;
+  search.addEventListener('focus', () => {
+    if (mobile.matches) document.body.classList.add('searching');
+  });
+  byId('search-back').onclick = () => {
+    if (!watching && search.value) {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+    }
+    closeSearch();
+  };
   form.addEventListener('submit', closeSearch);
   document.addEventListener('keydown', (event) => {
     if (
@@ -413,6 +440,7 @@ window.ui = (() => {
   }
   return {
     byId,
+    mobile,
     dialog,
     confirmAction,
     sections,

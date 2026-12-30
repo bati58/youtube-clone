@@ -42,3 +42,28 @@ test('liking and disliking a video are mutually exclusive', () => {
   expect(like).toHaveAttribute('aria-pressed', 'true');
   expect(dislike).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('the mobile description can expand and collapse without replacing the player', () => {
+  const player = document.getElementById('video-player').firstElementChild;
+  const button = document.querySelector('.details-toggle');
+  expect(button).toHaveTextContent('Solomon Alemu');
+  button.click();
+  expect(button).toHaveAttribute('aria-expanded', 'true');
+  button.click();
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  expect(document.getElementById('video-player').firstElementChild).toBe(player);
+});
+
+test('the comments sheet uses the existing form and preserves a draft when dismissed', () => {
+  const input = document.getElementById('comment-input');
+  const preview = document.querySelector('.comments-preview');
+  preview.click();
+  const sheet = document.querySelector('.comments-dialog');
+  expect(sheet).toContainElement(input);
+  input.value = 'Draft';
+  sheet.close();
+  expect(document.querySelector('.watch-details')).toContainElement(input);
+  preview.click();
+  expect(document.querySelector('.comments-dialog textarea')).toHaveValue('Draft');
+  document.querySelector('.comments-dialog').close();
+});
