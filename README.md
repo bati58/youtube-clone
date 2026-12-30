@@ -2,8 +2,6 @@
 
 A responsive, front-end YouTube demo built with HTML, CSS and vanilla JavaScript. The home feed includes 16 videos and six Shorts. Titles, view counts, notifications and initial subscriptions come from a sample catalog.
 
-![Desktop home feed with the profile menu open](thumbnails/webpage-screenshot.jpg)
-
 ## Run locally
 
 Run `npm ci` and `npm run dev`, then open [localhost:5173](http://localhost:5173). You can also serve this directory with `python -m http.server 8000` and open [localhost:8000](http://localhost:8000).
