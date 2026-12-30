@@ -1,6 +1,6 @@
 # YouTube Clone
 
-A responsive, front-end YouTube demo built with HTML, CSS and vanilla JavaScript. The home feed includes 16 videos and six Shorts. Titles, view counts, notifications and initial subscriptions come from a sample catalog.
+A responsive, front-end YouTube demo built with HTML, CSS and vanilla JavaScript. The default Home feed includes 60 videos and six Shorts. The Shorts shelf follows two complete video rows in all five grid layouts. View counts, upload ages, notifications and initial subscriptions come from a static sample catalog.
 
 ## Run locally
 
@@ -39,5 +39,7 @@ The optional **Settings → Sync to GitHub** action writes the regular video cat
 ## Assets
 
 Roboto is bundled under its [SIL Open Font License](fonts/LICENSE).
+
+The video entries in `scripts/videos.js` link to the original uploads on YouTube. The project stores thumbnails and channel pictures locally. Video playback uses the YouTube player.
 
 The Shorts shelf links to clips by [Jesser](https://www.youtube.com/shorts/VDprOBSMZzk), [GoPro](https://www.youtube.com/shorts/8sd5myz-qts), [Creative Savant](https://www.youtube.com/shorts/SA980y3PcIM), [That's Amazing Shorts](https://www.youtube.com/shorts/mZRKLe9ZQdo), [Nick DiGiovanni](https://www.youtube.com/shorts/ai_9qHgUxUs) and [MrBeast 2](https://www.youtube.com/shorts/hG8lvpNx8Oc). The local preview images come from the corresponding YouTube thumbnails.

@@ -31,6 +31,12 @@
     'Courses',
     'Reactions',
     'Artificial intelligence',
+    'Nature',
+    'Sports',
+    'Travel',
+    'Cooking',
+    'Space',
+    'Python',
   ];
   const params = new URLSearchParams(location.search);
   let channel = params.get('channel');
