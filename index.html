@@ -3,253 +3,135 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>YouTubeClone</title>
-    <meta
-      name="description"
-      content="A front-end YouTube clone built with HTML, CSS, and JavaScript — a YouTube-like demo with watch pages, comments, and search."
-    />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
-
+    <meta name="description" content="Explore videos, music and Shorts on YouTube Clone." />
+    <link rel="icon" href="icons/favicon.svg" />
+    <link rel="preload" href="fonts/roboto.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles/general.css" />
     <link rel="stylesheet" href="styles/header.css" />
-    <link rel="stylesheet" href="styles/video.css" />
     <link rel="stylesheet" href="styles/sidebar.css" />
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "YouTube Clone",
-        "url": "http://localhost/",
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": "http://localhost/?q={search_term_string}",
-          "query-input": "required name=search_term_string"
-        }
-      }
-    </script>
+    <link rel="stylesheet" href="styles/video.css" />
+    <script src="scripts/videos.js" defer></script>
+    <script src="scripts/icons.js" defer></script>
+    <script src="scripts/library.js" defer></script>
+    <script src="scripts/ui.js" defer></script>
+    <script src="scripts/cards.js" defer></script>
+    <title>YouTube Clone</title>
+    <script src="scripts/render.js" defer></script>
+    <script src="scripts/create.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <!--header section of html code -->
-
-    <header class="header">
-      <!--left section-->
-      <div class="left-section">
+    <div id="site-navigation"></div>
+    <main class="feed" id="main-content" tabindex="-1">
+      <div class="topics">
         <button
-          class="icon-button hamburger-button"
-          type="button"
-          id="menu-button"
-          aria-label="Open menu"
-          aria-controls="sidebar"
-          aria-expanded="true"
-        >
-          <img class="hamburger-menu" src="icons/hamburger-menu.svg" alt="" />
-        </button>
-        <a class="youtube-home-container" href="index.html" aria-label="YouTube Home">
-          <img class="youtube-logo" src="icons/youtube-logo.svg" alt="" />
-          <div class="tooltip">YouTube Home</div>
-        </a>
+          id="previous-topics"
+          class="scroll-button previous"
+          aria-label="Previous topics"
+          hidden
+        ></button>
+        <div id="topic-list" role="group" aria-label="Filter by topic"></div>
+        <button id="next-topics" class="scroll-button" aria-label="More topics" hidden></button>
       </div>
-
-      <!--middle section code-->
-
-      <div class="middle-section">
-        <form class="search-form" role="search" action="#" method="get">
-          <label class="visually-hidden" for="search-input">Search</label>
-          <input class="search-bar" id="search-input" type="search" name="q" placeholder="Search" />
-          <button class="search-button" type="submit" aria-label="Search">
-            <img class="search-icon" src="icons/search.svg" alt="Search" />
-            <div class="tooltip">Search</div>
-          </button>
-        </form>
-        <!-- Put position absolute inside position relative -->
-        <button class="voice-search-button" type="button" aria-label="Search with your voice">
-          <img class="voice-search-icon" src="icons/voice-search-icon.svg" alt="Voice search" />
-          <div class="tooltip">Search with your voice</div>
-        </button>
+      <h1 id="feed-title" class="visually-hidden">Home</h1>
+      <p id="results-count" class="visually-hidden" aria-live="polite"></p>
+      <section class="video-grid" id="video-grid" aria-label="Videos"></section>
+      <div class="empty-state" id="empty-state" hidden>
+        <h2></h2>
+        <p></p>
+        <a class="pill" href="index.html">Browse videos</a>
       </div>
-
-      <!--right section code-->
-
-      <div class="right-section">
-        <button class="icon-button upload-icon-container" type="button" id="create-button" aria-label="Create">
-          <img class="upload-icon" src="icons/upload.svg" alt="" />
-          <div class="tooltip">Create</div>
-        </button>
-        <button
-          class="icon-button youtube-apps-icon-container"
-          type="button"
-          aria-label="YouTube Apps"
-        >
-          <img class="youtube-apps-icon" src="icons/youtube-apps.svg" alt="" />
-          <div class="tooltip">YouTube Apps</div>
-        </button>
-        <button
-          class="icon-button notifications-icon-container"
-          type="button"
-          id="notifications-button"
-          aria-label="Notifications"
-          aria-controls="notifications-panel"
-          aria-expanded="false"
-        >
-          <img class="notifications-icon" src="icons/notifications.svg" alt="" />
-          <div class="tooltip">Notifications</div>
-          <div class="notifications-count">9</div>
-        </button>
-        <button
-          class="icon-button current-user-picture-container"
-          type="button"
-          aria-label="Your channel"
-        >
-          <img class="current-user-picture" src="channel-pictures/mychannel.png" alt="" />
-          <div class="tooltip">Your Channel</div>
-        </button>
-      </div>
-    </header>
-
-    <!-- sidebar nav section code-->
-
-    <nav class="sidebar" id="sidebar" aria-label="Primary">
-      <a class="sidebar-link" href="#home" data-section="home" aria-current="page">
-        <img src="icons/home.svg" alt="" />
-        <div class="tooltip">Home</div>
-        <div class="label">Home</div>
-      </a>
-      <a class="sidebar-link" href="#explore" data-section="explore">
-        <img src="icons/explore.svg" alt="" />
-        <div class="tooltip">Explore</div>
-        <div class="label">Explore</div>
-      </a>
-      <a class="sidebar-link" href="#subscriptions" data-section="subscriptions">
-        <img src="icons/subscriptions.svg" alt="" />
-        <div class="tooltip">Subscriptions</div>
-        <div class="label">Subscriptions</div>
-      </a>
-      <a class="sidebar-link" href="#originals" data-section="originals">
-        <img src="icons/originals.svg" alt="" />
-        <div class="tooltip">Originals</div>
-        <div class="label">Originals</div>
-      </a>
-      <a class="sidebar-link" href="#music" data-section="music">
-        <img src="icons/youtube-music.svg" alt="" />
-        <div class="tooltip">YouTube Music</div>
-        <div class="label">YouTube Music</div>
-      </a>
-      <a class="sidebar-link" href="#library" data-section="library">
-        <img src="icons/library.svg" alt="" />
-        <div class="tooltip">Library</div>
-        <div class="label">Library</div>
-      </a>
-    </nav>
-
-    <!--video grid section code-->
-
-    <main id="main-content">
-      <h1 class="visually-hidden">YouTube Clone</h1>
-      <div class="section-anchors visually-hidden">
-        <span id="explore"></span>
-        <span id="subscriptions"></span>
-        <span id="originals"></span>
-        <span id="music"></span>
-        <span id="library"></span>
-      </div>
-      <div class="results-bar" id="home">
-        <p class="results-count" id="results-count" aria-live="polite"></p>
-      </div>
-      <section class="video-grid" id="video-grid" aria-label="Recommended videos"></section>
-      <p class="empty-state" id="empty-state" hidden>No results found.</p>
-      <noscript>
-        <p class="noscript-message">Enable JavaScript to render videos.</p>
-      </noscript>
+      <noscript>Enable JavaScript to browse videos.</noscript>
     </main>
-
     <div
-      class="notifications-panel"
-      id="notifications-panel"
-      role="region"
-      aria-label="Notifications"
-      hidden
+      class="modal"
+      id="create-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="create-title"
     >
-      <div class="notifications-header">
-        <span>Notifications</span>
+      <div class="dialog">
         <button
-          type="button"
-          class="icon-button"
-          id="notifications-close"
-          aria-label="Close notifications"
-        >
-          Close
-        </button>
-      </div>
-      <ul class="notifications-list">
-        <li>New upload from Marques Brownlee.</li>
-        <li>MrBeast posted a new video.</li>
-        <li>Solomon Alemu live premiere starting soon.</li>
-      </ul>
-    </div>
-
-    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
-
-    <!-- Create / Upload modal -->
-    <div id="create-modal" class="create-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="create-title">
-      <div class="create-dialog" role="document">
-        <button type="button" class="modal-close" id="create-close" aria-label="Close dialog">✕</button>
+          class="icon-button modal-close"
+          id="create-close"
+          aria-label="Close dialog"
+        ></button>
         <h2 id="create-title">Add a video</h2>
-        <form id="create-form" aria-labelledby="create-title">
+        <p>Save a YouTube video to your library on this device.</p>
+        <form id="create-form">
           <label for="create-title-input">Title</label>
-          <input id="create-title-input" name="title" required />
-
-          <label for="create-href-input">Video URL (YouTube link)</label>
-          <input id="create-href-input" name="href" placeholder="https://www.youtube.com/watch?v=..." required />
-
-          <label for="create-thumbnail-input">Thumbnail URL</label>
-          <input id="create-thumbnail-input" name="thumbnail" placeholder="thumbnails/thumbnail-1.webp" />
-
-          <label for="create-thumbnail-file">Or upload thumbnail</label>
+          <input id="create-title-input" name="title" maxlength="120" required />
+          <label for="create-href-input">YouTube URL</label>
+          <input
+            id="create-href-input"
+            name="href"
+            type="url"
+            placeholder="https://www.youtube.com/watch?v=…"
+            required
+          />
+          <label for="create-thumbnail-input">Thumbnail URL (optional)</label>
+          <input
+            id="create-thumbnail-input"
+            name="thumbnail"
+            placeholder="Use the YouTube thumbnail"
+          />
+          <label for="create-thumbnail-file">Or upload a thumbnail</label>
           <input id="create-thumbnail-file" name="thumbnailFile" type="file" accept="image/*" />
-          <div id="create-thumbnail-preview" aria-hidden="true" style="margin-top:8px"></div>
-
-          <label for="create-author-input">Author</label>
-          <input id="create-author-input" name="author" />
-
-          <label for="create-duration-input">Duration</label>
-          <input id="create-duration-input" name="duration" placeholder="4:20" />
-
+          <div id="create-thumbnail-preview"></div>
+          <div class="field-pair">
+            <div>
+              <label for="create-author-input">Channel</label>
+              <input
+                id="create-author-input"
+                name="author"
+                placeholder="Your channel"
+                maxlength="60"
+              />
+            </div>
+            <div>
+              <label for="create-duration-input">Duration</label>
+              <input
+                id="create-duration-input"
+                name="duration"
+                placeholder="4:20"
+                maxlength="9"
+                pattern="([0-9]+:)?[0-9]+:[0-5][0-9]"
+              />
+            </div>
+          </div>
           <div class="modal-actions">
-            <button type="submit" id="create-submit">Add video</button>
-            <button type="button" id="create-cancel">Cancel</button>
+            <button type="button" id="create-cancel" class="pill">Cancel</button>
+            <button type="submit" id="create-submit" class="pill primary">Add video</button>
           </div>
         </form>
       </div>
     </div>
-
-    <!-- GitHub sync button + modal -->
-    <button class="icon-button" id="sync-button" aria-label="Sync to GitHub" title="Sync videos to GitHub">🔁</button>
-
-    <div id="sync-modal" class="create-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="sync-title">
-      <div class="create-dialog" role="document">
-        <button type="button" class="modal-close" id="sync-close" aria-label="Close dialog">✕</button>
+    <div
+      class="modal"
+      id="sync-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="sync-title"
+    >
+      <div class="dialog">
+        <button class="icon-button modal-close" id="sync-close" aria-label="Close dialog"></button>
         <h2 id="sync-title">Sync videos to GitHub</h2>
-        <form id="sync-form" aria-labelledby="sync-title">
-          <label for="sync-token">Personal Access Token</label>
-          <input id="sync-token" name="token" type="password" placeholder="ghp_xxx" />
-          <label for="sync-remember"><input id="sync-remember" type="checkbox" /> Remember token in localStorage</label>
+        <p>
+          This publishes your catalog, including added videos and thumbnails, to
+          bati58/youtube.com-clone in data/videos.json.
+        </p>
+        <form id="sync-form">
+          <label for="sync-token">Personal access token</label>
+          <input id="sync-token" name="token" type="password" autocomplete="off" required />
+          <label><input id="sync-remember" type="checkbox" /> Remember token on this device</label>
           <div class="modal-actions">
-            <button type="submit" id="sync-submit">Sync now</button>
-            <button type="button" id="sync-cancel">Cancel</button>
+            <button type="button" id="sync-cancel" class="pill">Cancel</button>
+            <button type="submit" id="sync-submit" class="pill primary">Sync now</button>
           </div>
         </form>
       </div>
     </div>
-
-    <script src="scripts/videos.js" defer></script>
-    <script src="scripts/render.js" defer></script>
   </body>
 </html>

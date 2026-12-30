@@ -1,583 +1,276 @@
 (() => {
-  const grid = document.getElementById('video-grid');
-  const resultsCount = document.getElementById('results-count');
-  const emptyState = document.getElementById('empty-state');
-  const searchForm = document.querySelector('.search-form');
-  const searchInput = document.getElementById('search-input');
-  const navLinks = Array.from(document.querySelectorAll('.sidebar-link[data-section]'));
-  const menuButton = document.getElementById('menu-button');
-  const voiceButton = document.querySelector('.voice-search-button');
-  const notificationsButton = document.getElementById('notifications-button');
-  const notificationsPanel = document.getElementById('notifications-panel');
-  const notificationsClose = document.getElementById('notifications-close');
-  const toast = document.getElementById('toast');  const createButton = document.getElementById('create-button');
-  const createModal = document.getElementById('create-modal');
-  const createForm = document.getElementById('create-form');
-  const thumbnailFileInput = document.getElementById('create-thumbnail-file');
-  const thumbnailPreview = document.getElementById('create-thumbnail-preview');
-  const syncButton = document.getElementById('sync-button');
-  const syncModal = document.getElementById('sync-modal');
-  const syncForm = document.getElementById('sync-form');
-  const syncTokenInput = document.getElementById('sync-token');
-  const syncRemember = document.getElementById('sync-remember');
-  const videos = Array.isArray(window.videos) ? window.videos : [];
+  const { videos, shorts, icon, library, cards, ui } = window;
+  const { byId, sections } = ui;
+  const { catalog } = library;
+  const grid = byId('video-grid');
+  const heading = byId('feed-title');
+  const empty = byId('empty-state');
+  const search = byId('search-input');
+  const topicList = byId('topic-list');
+  const previous = byId('previous-topics');
+  const next = byId('next-topics');
+  const topics = [
+    'All',
+    'Music',
+    'Programming',
+    'Technology',
+    'Comedy',
+    'Challenges',
+    'Science',
+    'Afaan Oromo',
+    'Web development',
+    'Interviews',
+    'Gospel',
+    'Mathematics',
+    'Courses',
+    'Reactions',
+    'Artificial intelligence',
+  ];
+  const params = new URLSearchParams(location.search);
+  let channel = params.get('channel');
+  let topic = topics.includes(params.get('topic')) ? params.get('topic') : 'All';
+  let section = 'home';
+  search.value = params.get('q') || '';
 
-  let currentSection = 'home';
-  let toastTimer;
+  function readSection() {
+    const name = location.hash.slice(1);
+    section = Object.hasOwn(sections, name) ? name : 'home';
+  }
 
-  const normalize = (value) => value.toLowerCase().trim();
-  const isSmallScreen = () => window.matchMedia('(max-width: 900px)').matches;
-
-  const showToast = (message) => {
-    if (!toast) {
-      return;
+  function listForSection() {
+    if (channel) return catalog.filter((video) => video.author === channel);
+    switch (section) {
+      case 'subscriptions':
+        return catalog.filter(library.subscribed);
+      case 'history':
+        return library.history();
+      case 'videos':
+        return library.added;
+      case 'later':
+        return catalog.filter((video) => library.read('saved:' + video.id) === '1');
+      case 'liked':
+        return catalog.filter((video) => library.read('liked:' + video.id) === '1');
+      case 'library':
+        return [
+          ...new Set([
+            ...library.history(),
+            ...library.added,
+            ...catalog.filter(
+              (video) =>
+                video.section === 'library' ||
+                library.read('saved:' + video.id) === '1' ||
+                library.read('liked:' + video.id) === '1'
+            ),
+          ]),
+        ];
+      case 'music':
+        return videos.filter((video) => video.section === 'music');
+      case 'learning':
+        return videos.filter((video) => video.topics?.includes('Courses'));
+      case 'explore':
+        return videos.filter((video) => video.section === 'explore');
+      default:
+        return videos;
     }
+  }
 
-    toast.textContent = message;
-    toast.classList.add('is-visible');
+  function syncUrl() {
+    const url = new URL(location.href);
+    url.search = '';
+    if (search.value.trim()) url.searchParams.set('q', search.value.trim());
+    if (topic !== 'All') url.searchParams.set('topic', topic);
+    if (channel) url.searchParams.set('channel', channel);
+    url.hash = section === 'home' ? '' : section;
+    if (url.href !== location.href) history.replaceState(null, '', url);
+  }
 
-    if (toastTimer) {
-      clearTimeout(toastTimer);
+  function updateArrows() {
+    previous.hidden = topicList.scrollLeft <= 1;
+    next.hidden = topicList.scrollWidth - topicList.clientWidth - topicList.scrollLeft <= 1;
+  }
+
+  function renderShorts(items, shelf) {
+    const block = document.createElement('section');
+    block.className = 'shorts' + (shelf ? ' shelf' : '');
+    block.innerHTML = `<div class="shorts-header">
+      <a href="index.html#shorts">${icon('shorts')}Shorts</a>
+      <button class="icon-button" aria-label="Hide Shorts" title="Hide Shorts">${icon(
+        'close'
+      )}</button>
+      </div><div class="shorts-list"></div>`;
+    block.querySelector('.shorts-header').hidden = !shelf;
+    block.querySelector('button').onclick = () => {
+      block.remove();
+      library.write('hideShorts', '1');
+      ui.toast('Shorts hidden on Home. Open Shorts in the menu to show them again.');
+    };
+    for (const short of items) {
+      const link = document.createElement('a');
+      link.className = 'short';
+      link.href = 'watch.html?id=' + short.id;
+      link.innerHTML = '<img alt=""><h2 class="video-title"></h2><p class="video-stats"></p>';
+      link.querySelector('img').src = short.thumbnail;
+      link.querySelector('h2').textContent = short.title;
+      link.querySelector('p').textContent = short.stats;
+      block.lastElementChild.append(link);
     }
+    return block;
+  }
 
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('is-visible');
-    }, 2000);
-  };
+  function playlists() {
+    for (const key of ['later', 'liked']) {
+      const link = document.createElement('a');
+      link.href = 'index.html#' + key;
+      link.className = 'playlist';
+      const count = catalog.filter(
+        (v) => library.read((key === 'later' ? 'saved:' : 'liked:') + v.id) === '1'
+      ).length;
+      link.innerHTML = `${icon(key)}<h2>${sections[key]}</h2><span>${count} video${
+        count === 1 ? '' : 's'
+      }</span>`;
+      grid.append(link);
+    }
+  }
 
-  const setActiveSection = (section) => {
-    currentSection = section || 'home';
-
-    navLinks.forEach((link) => {
-      const isActive = link.dataset.section === currentSection;
-      link.classList.toggle('is-active', isActive);
-      if (isActive) {
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    const home = section === 'home' && !channel;
+    const title = query
+      ? 'Search results for “' + search.value.trim() + '”'
+      : channel || sections[section];
+    document.querySelectorAll('[data-section]').forEach((link) => {
+      if (!channel && !query && link.dataset.section === section)
         link.setAttribute('aria-current', 'page');
-      } else {
-        link.removeAttribute('aria-current');
-      }
+      else link.removeAttribute('aria-current');
     });
-  };
-
-  const applyFilters = () => {
-    const query = normalize(searchInput ? searchInput.value : '');
-
-    let filtered = videos;
-
-    if (currentSection !== 'home') {
-      filtered = filtered.filter((video) => (video.section || 'home') === currentSection);
-    }
-
-    if (query) {
-      filtered = filtered.filter((video) => {
-        const haystack = normalize(`${video.title} ${video.author}`);
-        return haystack.includes(query);
-      });
-    }
-
-    return { filtered, query };
-  };
-
-  const updateResults = (count, total, query) => {
-    if (!resultsCount) {
+    heading.textContent = title;
+    heading.classList.toggle('visually-hidden', home && !query);
+    document.querySelector('.topics').hidden = !home;
+    for (const chip of topicList.children)
+      chip.setAttribute('aria-pressed', String(chip.textContent === topic));
+    grid.replaceChildren();
+    empty.hidden = true;
+    if (section === 'playlists') {
+      playlists();
       return;
     }
 
-    const sectionLabel = currentSection === 'home' ? 'videos' : `${currentSection} videos`;
-    const queryLabel = query ? ` for "${query}"` : '';
-    resultsCount.textContent = `Showing ${count} ${sectionLabel}${queryLabel}.`;
-  };
-
-  const syncQueryParam = (query) => {
-    if (!searchInput) {
-      return;
-    }
-
-    const params = new URLSearchParams(window.location.search);
-    if (query) {
-      params.set('q', query);
+    const match = (video) => {
+      const text = [video.title, video.author, ...(video.topics || [])].join(' ').toLowerCase();
+      return query.split(/\s+/).every((word) => text.includes(word));
+    };
+    const shortPage = section === 'shorts';
+    const items = shortPage
+      ? []
+      : listForSection().filter(
+          (video) => (topic === 'All' || video.topics?.includes(topic)) && match(video)
+        );
+    const showShelf = home && topic === 'All' && !query && library.read('hideShorts') !== '1';
+    const clips =
+      shortPage || showShelf || (home && query && topic === 'All') ? shorts.filter(match) : [];
+    const count = items.length + clips.length;
+    byId('results-count').textContent = count + (count === 1 ? ' video' : ' videos');
+    if (shortPage) library.write('hideShorts', '0');
+    if (clips.length) {
+      const columns = Number(getComputedStyle(grid).getPropertyValue('--columns')) || 3;
+      const split = showShelf ? columns * 2 : items.length;
+      grid.append(
+        ...items.slice(0, split).map(cards.card),
+        renderShorts(clips, !shortPage),
+        ...items.slice(split).map(cards.card)
+      );
     } else {
-      params.delete('q');
+      grid.append(...items.map(cards.card));
     }
-
-    const queryString = params.toString();
-    const hash = window.location.hash || '';
-    const nextUrl = `${window.location.pathname}${queryString ? `?${queryString}` : ''}${hash}`;
-    window.history.replaceState(null, '', nextUrl);
-  };
-
-  const render = () => {
-    if (!grid) {
-      return;
-    }
-
-    const { filtered, query } = applyFilters();
-
-    const cards = filtered
-      .map((video) => {
-        const title = video.title;
-        const thumbnailAlt = video.thumbnailAlt || title;
-        const channelAlt = video.channelAlt || `Channel picture for ${video.author}`;
-
-        const linkHref = video.id ? `watch.html?id=${encodeURIComponent(video.id)}` : video.href;
-        const externalAttrs = video.id ? '' : ' target="_blank" rel="noopener noreferrer"';
-
-        return `
-          <a href="${linkHref}"${externalAttrs} class="video-link">
-            <div class="video-preview">
-              <div class="thumbnail-row">
-                <img class="thumbnail" src="${video.thumbnail}" alt="${thumbnailAlt}" loading="lazy" />
-                <div class="video-time">${video.duration}</div>
-              </div>
-              <div class="video-info-grid">
-                <div class="channel-picture">
-                  <img class="profile-picture" src="${video.channelImage}" alt="${channelAlt}" loading="lazy" />
-                </div>
-                <div class="video-info">
-                  <p class="video-title">${title}</p>
-                  <p class="video-author">${video.author}</p>
-                  <p class="video-stats">${video.stats}</p>
-                </div>
-              </div>
-            </div>
-          </a>
-        `;
-      })
-      .join('');
-
-    grid.innerHTML = cards;
-    updateResults(filtered.length, videos.length, query);
-    syncQueryParam(query);
-
-    if (emptyState) {
-      emptyState.hidden = filtered.length !== 0;
-    }
-  };
-
-  const updateMenuAria = () => {
-    if (!menuButton) {
-      return;
-    }
-
-    const expanded = isSmallScreen()
-      ? document.body.classList.contains('sidebar-open')
-      : !document.body.classList.contains('sidebar-collapsed');
-
-    menuButton.setAttribute('aria-expanded', String(expanded));
-  };
-
-  const toggleSidebar = () => {
-    if (isSmallScreen()) {
-      document.body.classList.toggle('sidebar-open');
-    } else {
-      document.body.classList.toggle('sidebar-collapsed');
-    }
-
-    updateMenuAria();
-  };
-  // Create/upload modal handling
-  function openCreateModal() {
-    if (!createModal) return;
-    createModal.setAttribute('aria-hidden', 'false');
-    const first = createModal.querySelector('input, button, textarea');
-    if (first) first.focus();
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeCreateModal() {
-    if (!createModal) return;
-    createModal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    if (createButton) createButton.focus();
-  }
-
-  if (createButton) {
-    createButton.addEventListener('click', () => {
-      openCreateModal();
-    });
-  }
-
-  if (createModal) {
-    createModal.addEventListener('click', (e) => {
-      if (e.target === createModal) closeCreateModal();
-    });
-
-    const cancel = document.getElementById('create-cancel');
-    if (cancel) cancel.addEventListener('click', closeCreateModal);
-
-    const createClose = document.getElementById('create-close');
-    if (createClose) createClose.addEventListener('click', closeCreateModal);
-
-    // focus trap helpers
-    const focusableSelector = 'a[href], area[href], input:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    let lastFocusedBeforeModal = null;
-
-    const trapFocus = (e) => {
-      if (!createModal || createModal.getAttribute('aria-hidden') === 'true') return;
-      const focusable = Array.from(createModal.querySelectorAll(focusableSelector));
-      if (!focusable.length) return;
-
-      if (e.key === 'Tab') {
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      } else if (e.key === 'Escape') {
-        closeCreateModal();
-      }
-    };
-
-    const openCreateModalWithFocus = () => {
-      lastFocusedBeforeModal = document.activeElement;
-      openCreateModal();
-      document.addEventListener('keydown', trapFocus);
-    };
-
-    const closeCreateModalAndRestoreFocus = () => {
-      closeCreateModal();
-      document.removeEventListener('keydown', trapFocus);
-      if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
-        lastFocusedBeforeModal.focus();
-      }
-    };
-
-    // replace previously used handlers
-    if (createButton) {
-      createButton.addEventListener('click', () => {
-        openCreateModalWithFocus();
-      });
-    }
-
-    // Sync modal handlers
-    if (syncButton) {
-      syncButton.addEventListener('click', () => {
-        if (!syncModal) return;
-        syncModal.setAttribute('aria-hidden', 'false');
-        const first = syncModal.querySelector('input, button, textarea');
-        if (first) first.focus();
-        document.body.style.overflow = 'hidden';
-      });
-    }
-
-    if (syncModal) {
-      const syncClose = document.getElementById('sync-close');
-      const syncCancel = document.getElementById('sync-cancel');
-      if (syncClose) syncClose.addEventListener('click', () => syncModal.setAttribute('aria-hidden', 'true'));
-      if (syncCancel) syncCancel.addEventListener('click', () => syncModal.setAttribute('aria-hidden', 'true'));
-
-      // load stored token if present
-      try {
-        const saved = localStorage.getItem('githubToken');
-        if (saved && syncTokenInput) syncTokenInput.value = saved;
-      } catch (e) {
-        // ignore
-      }
-
-      if (syncForm) {
-        syncForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const token = syncTokenInput ? syncTokenInput.value.trim() : '';
-          const remember = syncRemember ? syncRemember.checked : false;
-          if (!token) {
-            if (typeof window.showToast === 'function') window.showToast('Provide a GitHub token to sync');
-            return;
-          }
-
-          try {
-            await pushVideosToGitHub(token, { owner: 'bati58', repo: 'youtube.com-clone', path: 'data/videos.json' });
-            if (remember) localStorage.setItem('githubToken', token);
-            if (typeof window.showToast === 'function') window.showToast('Sync successful');
-            syncModal.setAttribute('aria-hidden', 'true');
-          } catch (err) {
-            if (typeof window.showToast === 'function') window.showToast('Sync failed: ' + (err && err.message));
-          }
-        });
-      }
-    }
-
-    if (createForm) {
-      // thumbnail file handling
-      let uploadedThumbnailData = null;
-      if (thumbnailFileInput) {
-        thumbnailFileInput.addEventListener('change', (e) => {
-          const f = e.target.files && e.target.files[0];
-          if (!f) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            uploadedThumbnailData = reader.result;
-            if (thumbnailPreview) {
-              thumbnailPreview.innerHTML = `<img src="${uploadedThumbnailData}" alt="thumbnail preview" />`;
-              thumbnailPreview.setAttribute('aria-hidden', 'false');
-            }
-          };
-          reader.readAsDataURL(f);
-        });
-      }
-
-      // validation helper
-      const extractYouTubeIdFromHref = (url) => {
-        try {
-          const u = new URL(url);
-          if (u.hostname.includes('youtube.com')) return u.searchParams.get('v');
-          if (u.hostname === 'youtu.be') return u.pathname.replace('/', '');
-          return null;
-        } catch (err) {
-          return null;
-        }
+    if (!count) {
+      const hints = {
+        history: 'Videos you watch will appear here.',
+        later: 'Choose Save to Watch later from a video menu.',
+        liked: 'Like a video to find it here.',
+        videos: 'Choose Create to add a video to your library.',
+        subscriptions: 'Subscribe to a channel to see its videos here.',
       };
-
-      // basic validation: title and YouTube URL
-      const titleInput = document.getElementById('create-title-input');
-      const hrefInput = document.getElementById('create-href-input');
-      const submitBtn = document.getElementById('create-submit');
-
-      const validateCreateForm = () => {
-        const t = titleInput ? titleInput.value.trim() : '';
-        const h = hrefInput ? hrefInput.value.trim() : '';
-        const id = extractYouTubeIdFromHref(h);
-        const valid = t.length > 0 && !!id;
-        if (submitBtn) submitBtn.disabled = !valid;
-        return valid;
-      };
-
-      if (titleInput) titleInput.addEventListener('input', validateCreateForm);
-      if (hrefInput) hrefInput.addEventListener('input', validateCreateForm);
-
-      createForm.addEventListener('submit', (ev) => {
-        ev.preventDefault();
-        const formData = new FormData(createForm);
-        const title = formData.get('title')?.toString().trim();
-        const href = formData.get('href')?.toString().trim();
-        const thumbnail = formData.get('thumbnail')?.toString().trim();
-        const author = formData.get('author')?.toString().trim() || 'Channel';
-        const duration = formData.get('duration')?.toString().trim() || '';
-
-        if (!title || !href || !extractYouTubeIdFromHref(href)) {
-          if (typeof window.showToast === 'function') window.showToast('Please provide a valid YouTube URL and title');
-          return;
-        }
-
-        const newId = `v${String(videos.length + 1).padStart(3, '0')}`;
-        const newVideo = {
-          id: newId,
-          href,
-          thumbnail: uploadedThumbnailData || thumbnail || 'thumbnails/thumbnail-1.webp',
-          duration,
-          title,
-          author,
-          stats: '0 views',
-          channelImage: 'channel-pictures/mychannel.png'
-        };
-
-        videos.unshift(newVideo);
-        render();
-        closeCreateModalAndRestoreFocus();
-        if (typeof window.showToast === 'function') window.showToast('Video added');
-      });
-
-      // initial validate
-      validateCreateForm();
+      empty.hidden = false;
+      empty.querySelector('h2').textContent = query ? 'No results found' : 'No videos yet';
+      empty.querySelector('p').textContent = query
+        ? 'Try another search or choose a different topic.'
+        : hints[section] || 'Try another topic.';
     }
   }
-  const closeSidebarIfSmall = () => {
-    if (isSmallScreen()) {
-      document.body.classList.remove('sidebar-open');
-      updateMenuAria();
-    }
+
+  function refresh() {
+    ui.closePopover();
+    syncUrl();
+    render();
+    document.documentElement.scrollTop = 0;
+  }
+
+  search.addEventListener('input', () => {
+    const leavingChannel = Boolean(channel);
+    channel = null;
+    section = 'home';
+    topic = 'All';
+    refresh();
+    if (leavingChannel) ui.updateChannels();
+  });
+  document.querySelector('.search-form').onsubmit = (event) => {
+    event.preventDefault();
+    search.dispatchEvent(new Event('input'));
   };
 
-  const closeNotifications = () => {
-    if (!notificationsPanel || !notificationsButton) {
-      return;
-    }
+  for (const label of topics) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.className = 'chip';
+    button.onclick = () => {
+      topic = label;
+      refresh();
+      button.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    };
+    topicList.append(button);
+  }
+  previous.innerHTML = next.innerHTML = icon('next');
+  const scroll = (direction) =>
+    topicList.scrollBy({ left: direction * topicList.clientWidth * 0.7, behavior: 'smooth' });
+  previous.onclick = () => scroll(-1);
+  next.onclick = () => scroll(1);
+  topicList.onscroll = updateArrows;
+  if (window.ResizeObserver) {
+    let columns;
+    new ResizeObserver(() => {
+      updateArrows();
+      const current = getComputedStyle(grid).getPropertyValue('--columns');
+      if (columns && current !== columns) render();
+      columns = current;
+    }).observe(grid);
+  }
 
-    notificationsPanel.hidden = true;
-    notificationsButton.setAttribute('aria-expanded', 'false');
-  };
-
-  const toggleNotifications = () => {
-    if (!notificationsPanel || !notificationsButton) {
-      return;
-    }
-
-    const isHidden = notificationsPanel.hidden;
-    notificationsPanel.hidden = !isHidden;
-    notificationsButton.setAttribute('aria-expanded', String(isHidden));
-  };
-
-  const initNavigation = () => {
-    if (!navLinks.length) {
-      return;
-    }
-
-    const params = new URLSearchParams(window.location.search);
-    const initialQuery = params.get('q');
-    if (searchInput && initialQuery) {
-      searchInput.value = initialQuery;
-    }
-
-    const hashSection = window.location.hash.replace('#', '');
-    const hashLink = navLinks.find((link) => link.dataset.section === hashSection);
-    setActiveSection(hashLink ? hashLink.dataset.section : 'home');
-  };
-
-  if (searchForm) {
-    searchForm.addEventListener('submit', (event) => {
-      event.preventDefault();
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#main-content') return;
+    readSection();
+    refresh();
+  });
+  window.addEventListener('librarychange', () => {
+    if (['later', 'liked', 'library'].includes(section)) render();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      ui.updateChannels();
       render();
-    });
-  }
-
-  if (searchInput) {
-    searchInput.addEventListener('input', render);
-  }
-
-  navLinks.forEach((link) => {
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      const section = link.dataset.section || 'home';
-      setActiveSection(section);
-      window.history.replaceState(null, '', `#${section}`);
-      closeSidebarIfSmall();
-      render();
-    });
-  });
-
-  if (menuButton) {
-    menuButton.addEventListener('click', toggleSidebar);
-  }
-
-  if (notificationsButton) {
-    notificationsButton.addEventListener('click', toggleNotifications);
-  }
-
-  if (notificationsClose) {
-    notificationsClose.addEventListener('click', closeNotifications);
-  }
-
-  document.addEventListener('click', (event) => {
-    if (!notificationsPanel || !notificationsButton || notificationsPanel.hidden) {
-      return;
-    }
-
-    const target = event.target;
-    if (notificationsPanel.contains(target) || notificationsButton.contains(target)) {
-      return;
-    }
-
-    closeNotifications();
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      closeNotifications();
-      closeSidebarIfSmall();
     }
   });
-
-  document.addEventListener('click', (event) => {
-    if (!isSmallScreen() || !document.body.classList.contains('sidebar-open')) {
-      return;
-    }
-
-    const sidebar = document.getElementById('sidebar');
-    if (!sidebar || !menuButton) {
-      return;
-    }
-
-    if (sidebar.contains(event.target) || menuButton.contains(event.target)) {
-      return;
-    }
-
-    closeSidebarIfSmall();
+  window.addEventListener('videoadded', () => {
+    search.value = '';
+    section = 'home';
+    channel = null;
+    topic = 'All';
+    refresh();
   });
-
-  if (voiceButton) {
-    voiceButton.addEventListener('click', () => {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-      if (!SpeechRecognition) {
-        showToast('Voice search is not supported in this browser.');
-        return;
-      }
-
-      const recognition = new SpeechRecognition();
-      recognition.lang = 'en-US';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        if (searchInput) {
-          searchInput.value = transcript;
-          render();
-        }
-        showToast(`Searching for "${transcript}"`);
-      };
-
-      recognition.onerror = () => {
-        showToast('Voice search failed. Try again.');
-      };
-
-      recognition.start();
-    });
-  }
-
-  const handleResize = () => {
-    if (isSmallScreen()) {
-      document.body.classList.remove('sidebar-collapsed');
-    } else {
-      document.body.classList.remove('sidebar-open');
-    }
-
-    updateMenuAria();
-  };
-  // GitHub sync helper
-  async function pushVideosToGitHub(token, { owner, repo, path }) {
-    if (!token) throw new Error('No token');
-    const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-    const content = JSON.stringify(videos, null, 2);
-
-    const headers = {
-      Authorization: `token ${token}`,
-      Accept: 'application/vnd.github+json'
-    };
-
-    // Check if file exists to get current sha
-    const getResp = await fetch(url, { method: 'GET', headers });
-    let sha = undefined;
-    if (getResp.status === 200) {
-      const j = await getResp.json();
-      sha = j.sha;
-    }
-
-    const body = {
-      message: 'sync: update videos.json',
-      content: btoa(unescape(encodeURIComponent(content)))
-    };
-    if (sha) body.sha = sha;
-
-    const putResp = await fetch(url, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, headers), body: JSON.stringify(body) });
-    if (putResp.status !== 201 && putResp.status !== 200) {
-      const text = await putResp.text();
-      throw new Error(`GitHub API error ${putResp.status}: ${text}`);
-    }
-
-    return true;
-  }
-
-  // expose helper for tests / advanced usage
-  if (typeof window !== 'undefined') {
-    window.pushVideosToGitHub = pushVideosToGitHub;
-  }
-  window.addEventListener('resize', handleResize);
-
-  initNavigation();
-  handleResize();
+  readSection();
   render();
+  if (topic !== 'All')
+    topicList
+      .querySelector('[aria-pressed="true"]')
+      ?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
+  updateArrows();
 })();

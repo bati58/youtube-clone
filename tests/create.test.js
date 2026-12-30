@@ -1,13 +1,6 @@
 /* eslint-env node, jest */
 /** @jest-environment jsdom */
-const fs = require('fs');
-const path = require('path');
-
-const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
-document.documentElement.innerHTML = html;
-
-require('../scripts/videos.js');
-require('../scripts/render.js');
+require('./load-page')('index.html');
 
 test('open create modal and add video', () => {
   const createButton = document.getElementById('create-button');
@@ -36,4 +29,5 @@ test('open create modal and add video', () => {
   const grid = document.getElementById('video-grid');
   expect(grid.firstElementChild).not.toBeNull();
   expect(grid.firstElementChild.querySelector('.video-title').textContent).toContain('Test Video');
+  expect(window.library.readList('addedVideos')[0].title).toBe('Test Video');
 });

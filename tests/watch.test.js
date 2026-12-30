@@ -1,23 +1,33 @@
-/* eslint-env node, jest */
-/** @jest-environment jsdom */
-const fs = require('fs');
-const path = require('path');
+const loadPage = require('./load-page');
+loadPage('watch.html', '?id=v001');
 
-const html = fs.readFileSync(path.resolve(__dirname, '..', 'watch.html'), 'utf8');
-document.documentElement.innerHTML = html;
+test('watch page loads video data for known id and opens the selected player', () => {
+  const video = window.videos.find((item) => item.id === 'v001');
+  expect(document.getElementById('video-title')).toHaveTextContent(video.title);
+  expect(document.querySelector('#suggested-list a[href="watch.html?id=v001"]')).toBeNull();
+  expect(window.library.history()[0]).toEqual(video);
+  document.querySelector('.play-button').click();
+  expect(document.querySelector('iframe').src).toContain('youtube.com/embed/WWXLD8vT2_4');
+});
 
-require('../scripts/videos.js');
-require('../scripts/watch.js');
+test('watch actions update the same library keys used in the feed', () => {
+  document.getElementById('like-button').click();
+  document.getElementById('save-button').click();
+  document.getElementById('subscribe-button').click();
+  expect(localStorage.getItem('liked:v001')).toBe('1');
+  expect(localStorage.getItem('saved:v001')).toBe('1');
+  expect(window.library.subscriptions().some((item) => item.author === 'Solomon Alemu')).toBe(
+    false
+  );
+});
 
-test('watch page loads video data for known id', () => {
-  // set query string
-  window.history.pushState({}, 'test', '/watch.html?id=v001');
-  // re-require script to run initialization
-  jest.resetModules();
-  require('../scripts/videos.js');
-  require('../scripts/watch.js');
-
-  const title = document.getElementById('video-title');
-  expect(title).not.toBeNull();
-  expect(title.textContent.length).toBeGreaterThan(0);
+test('comments persist as text without interpreting markup', () => {
+  const input = document.getElementById('comment-input');
+  input.value = '<b>My comment</b>';
+  input.dispatchEvent(new Event('input'));
+  document.querySelector('#comment-form [type="submit"]').click();
+  const comments = document.getElementById('comments-list');
+  expect(comments).toHaveTextContent('<b>My comment</b>');
+  expect(comments.querySelector('b')).toBeNull();
+  expect(window.library.readList('comments:v001')[0].text).toBe('<b>My comment</b>');
 });

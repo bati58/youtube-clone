@@ -1,165 +1,168 @@
-(function () {
-  function parseQuery() {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('id');
-  }
+(() => {
+  const { videos, shorts, icon, library, ui, cards } = window;
+  const { byId, toast } = ui;
+  const id = new URLSearchParams(location.search).get('id');
+  const short = shorts.find((item) => item.id === id);
+  const video = library.catalog.find((item) => item.id === id);
+  const player = byId('video-player');
+  const title = byId('video-title');
 
-  function extractYouTubeId(url) {
-    try {
-      const u = new URL(url);
-      return u.searchParams.get('v');
-    } catch (e) {
-      return null;
-    }
-  }
-
-  const videoId = parseQuery();
-  const videos = window.videos || [];
-  const video = videos.find((v) => v.id === videoId);
-
-  const playerEl = document.getElementById('video-player');
-  const titleEl = document.getElementById('video-title');
-  const channelImageEl = document.getElementById('channel-image');
-  const channelNameEl = document.getElementById('channel-name');
-  const descriptionEl = document.getElementById('description');
-  const suggestedList = document.getElementById('suggested-list');
-  const subscribeButton = document.getElementById('subscribe-button');
-  const likeButton = document.getElementById('like-button');
-  const saveButton = document.getElementById('save-button');
-
-  if (!video) {
-    titleEl.textContent = 'Video not found';
+  if (!video || !library.youtubeId(video.href)) {
+    title.textContent = 'Video not found';
+    player.innerHTML = '<a class="pill" href="index.html">Browse videos</a>';
+    document.querySelector('.watch-main').replaceChildren(player, title);
+    document.querySelector('.suggested').hidden = true;
     return;
   }
 
-  // inject iframe using YouTube embed id (if available) otherwise use href
-  const ytId = extractYouTubeId(video.href);
-  const src = ytId ? `https://www.youtube.com/embed/${ytId}` : video.href;
-  playerEl.innerHTML = `<iframe src="${src}" title="${video.title}" allowfullscreen loading="lazy" frameborder="0"></iframe>`;
+  const embed = 'https://www.youtube.com/embed/' + library.youtubeId(video.href);
+  function play() {
+    const frame = document.createElement('iframe');
+    frame.title = video.title;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = embed + '?autoplay=1&playsinline=1';
+    player.replaceChildren(frame);
+  }
+  const poster = document.createElement('button');
+  poster.className = 'play-button';
+  poster.setAttribute('aria-label', 'Play ' + video.title);
+  const image = new Image();
+  image.src = video.thumbnail;
+  image.alt = '';
+  image.onerror = () => image.remove();
+  poster.append(image);
+  poster.onclick = play;
+  player.append(poster);
 
-  titleEl.textContent = video.title;
-  channelImageEl.src = video.channelImage;
-  channelImageEl.alt = `Channel picture for ${video.author}`;
-  channelNameEl.textContent = video.author;
-  descriptionEl.innerHTML = `<p>${video.title}</p><p class="video-stats">${video.stats}</p>`;
-
-  // metadata for SEO / social
-  document.title = `${video.title} — YouTube Clone`;
-  const ld = {
+  title.textContent = video.title;
+  document.title = video.title + ' – YouTube Clone';
+  byId('channel-name').textContent = video.author;
+  if (video.verified) byId('channel-name').insertAdjacentHTML('beforeend', icon('verified'));
+  byId('video-stats').textContent = video.stats;
+  byId('description').textContent = video.description || (video.topics || []).join(' • ');
+  byId('external-link').href = video.href;
+  byId('external-link').insertAdjacentHTML('beforeend', icon('open'));
+  byId('ld-json').textContent = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'VideoObject',
     name: video.title,
-    description: video.title,
+    description: video.description || video.title,
     thumbnailUrl: video.thumbnail,
-    uploadDate: video.uploadDate || null,
-    duration: video.duration ? `PT${video.duration}` : null,
     contentUrl: video.href,
-  };
-  const ldNode = document.getElementById('ld-json');
-  if (ldNode) {
-    ldNode.textContent = JSON.stringify(ld);
+    embedUrl: embed,
+  });
+
+  const subscribe = byId('subscribe-button');
+  const like = byId('like-button');
+  const save = byId('save-button');
+  const share = byId('share-button');
+  share.innerHTML = icon('share') + 'Share';
+  share.onclick = () => cards.share(video);
+
+  function toggle(button, key, initial, off, on, update) {
+    let active = initial;
+    function paint() {
+      button.setAttribute('aria-pressed', String(active));
+      button.innerHTML = active ? on : off;
+    }
+    button.onclick = () => {
+      if (!library.write(key, active ? '0' : '1')) return;
+      active = !active;
+      paint();
+      update(active);
+    };
+    paint();
   }
 
-  // suggested videos
-  const suggestions = videos.filter((v) => v.id !== video.id).slice(0, 8);
-  suggestedList.innerHTML = suggestions
-    .map((s) => {
-      return `
-        <a class="video-link" href="watch.html?id=${encodeURIComponent(s.id)}">
-          <div class="video-preview">
-            <img class="thumbnail" src="${s.thumbnail}" alt="${
-        s.thumbnailAlt || s.title
-      }" loading="lazy" />
-            <div>
-              <div class="video-title">${s.title}</div>
-              <div class="video-author">${s.author}</div>
-              <div class="video-stats">${s.stats}</div>
-            </div>
-          </div>
-        </a>
-      `;
-    })
-    .join('');
-
-  // comments stored in localStorage
-  const commentsKey = `comments:${video.id}`;
-  const commentsList = document.getElementById('comments-list');
-  const commentForm = document.getElementById('comment-form');
-  const commentInput = document.getElementById('comment-input');
-
-  function loadComments() {
-    const raw = localStorage.getItem(commentsKey);
-    return raw ? JSON.parse(raw) : [];
+  if (short) {
+    document.body.classList.add('watch-short');
+    const index = shorts.indexOf(short);
+    const next = shorts[(index + 1) % shorts.length];
+    const prev = shorts[(index + shorts.length - 1) % shorts.length];
+    player.insertAdjacentHTML(
+      'afterend',
+      `<div class="short-navigation">
+      <a class="pill" href="watch.html?id=${prev.id}">${icon('back')}Previous Short</a>
+      <a class="pill" href="watch.html?id=${next.id}">Next Short${icon('next')}</a>
+    </div>`
+    );
   }
+  library.recordVisit(video);
+  byId('channel-image').src = video.channelImage;
+  byId('watch-channel').href = ui.channelUrl(video.author);
+  toggle(
+    subscribe,
+    'subscribed:' + video.author,
+    library.subscribed(video),
+    'Subscribe',
+    icon('bell') + 'Subscribed',
+    (active) => {
+      ui.updateChannels();
+      toast(active ? 'Subscribed' : 'Unsubscribed');
+    }
+  );
+  toggle(
+    like,
+    'liked:' + id,
+    library.read('liked:' + id) === '1',
+    icon('liked') + 'Like',
+    icon('liked') + 'Liked',
+    (active) => toast(active ? 'Added to Liked videos' : 'Like removed')
+  );
+  toggle(
+    save,
+    'saved:' + id,
+    library.read('saved:' + id) === '1',
+    icon('save') + 'Save',
+    icon('check') + 'Saved',
+    (active) => toast(active ? 'Saved to Watch later' : 'Removed from Watch later')
+  );
 
-  function saveComments(list) {
-    localStorage.setItem(commentsKey, JSON.stringify(list));
-  }
+  const related = (item) => item.topics?.some((topic) => video.topics?.includes(topic)) || false;
+  const suggestions = videos
+    .filter((item) => item.id !== id)
+    .sort((a, b) => Number(related(b)) - Number(related(a)))
+    .slice(0, 10);
+  byId('suggested-list').append(...suggestions.map(cards.card));
 
+  const commentsKey = 'comments:' + id;
+  const list = byId('comments-list');
+  const form = byId('comment-form');
+  const input = byId('comment-input');
+  const actions = document.querySelector('.comment-actions');
+  const submit = form.querySelector('[type="submit"]');
   function renderComments() {
-    const list = loadComments();
-    commentsList.innerHTML = list
-      .map((c) => `<li><strong>${c.author}</strong><div>${c.text}</div></li>`)
-      .join('');
+    const comments = library.readList(commentsKey);
+    byId('comment-count').textContent =
+      comments.length + (comments.length === 1 ? ' Comment' : ' Comments');
+    list.replaceChildren();
+    for (const comment of comments) {
+      const row = document.createElement('li');
+      row.innerHTML =
+        '<img class="avatar" src="channel-pictures/mychannel.png" alt=""><div><strong></strong><p></p></div>';
+      row.querySelector('strong').textContent = comment.author;
+      row.querySelector('p').textContent = comment.text;
+      list.append(row);
+    }
   }
-
-  commentForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const txt = commentInput.value.trim();
-    if (!txt) return;
-    const list = loadComments();
-    list.unshift({ author: 'You', text: txt, date: Date.now() });
-    saveComments(list);
+  input.onfocus = () => (actions.hidden = false);
+  input.oninput = () => (submit.disabled = !input.value.trim());
+  form.onreset = () => {
+    actions.hidden = true;
+    submit.disabled = true;
+  };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    const comments = library.readList(commentsKey);
+    comments.unshift({ author: 'You', text, date: Date.now() });
+    if (!library.write(commentsKey, JSON.stringify(comments))) return;
+    form.reset();
     renderComments();
-    commentInput.value = '';
-    if (typeof window.showToast === 'function') window.showToast('Comment posted');
-  });
-
+    toast('Comment posted');
+  };
   renderComments();
-
-  // subscribe/like/save mock state
-  const subKey = `subscribed:${video.author}`;
-  const likeKey = `liked:${video.id}`;
-  const savedKey = `saved:${video.id}`;
-
-  function updateSubscribeUI() {
-    const sub = localStorage.getItem(subKey) === '1';
-    subscribeButton.textContent = sub ? 'Subscribed' : 'Subscribe';
-    subscribeButton.setAttribute('aria-pressed', String(sub));
-  }
-
-  function updateLikeUI() {
-    const liked = localStorage.getItem(likeKey) === '1';
-    likeButton.setAttribute('aria-pressed', String(liked));
-    likeButton.textContent = liked ? '👍 Liked' : '👍 Like';
-  }
-
-  function updateSaveUI() {
-    const saved = localStorage.getItem(savedKey) === '1';
-    saveButton.setAttribute('aria-pressed', String(saved));
-    saveButton.textContent = saved ? '💾 Saved' : '💾 Save';
-  }
-
-  subscribeButton.addEventListener('click', () => {
-    const cur = localStorage.getItem(subKey) === '1';
-    localStorage.setItem(subKey, cur ? '0' : '1');
-    updateSubscribeUI();
-    if (typeof window.showToast === 'function')
-      window.showToast(cur ? 'Unsubscribed' : 'Subscribed');
-  });
-
-  likeButton.addEventListener('click', () => {
-    const cur = localStorage.getItem(likeKey) === '1';
-    localStorage.setItem(likeKey, cur ? '0' : '1');
-    updateLikeUI();
-    if (typeof window.showToast === 'function') window.showToast(cur ? 'Unliked' : 'Liked');
-  });
-
-  saveButton.addEventListener('click', () => {
-    const cur = localStorage.getItem(savedKey) === '1';
-    localStorage.setItem(savedKey, cur ? '0' : '1');
-    updateSaveUI();
-    if (typeof window.showToast === 'function')
-      window.showToast(cur ? 'Removed from saved' : 'Saved to Watch Later');
-  });
 })();

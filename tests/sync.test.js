@@ -1,13 +1,6 @@
 /* eslint-env node, jest */
 /** @jest-environment jsdom */
-const fs = require('fs');
-const path = require('path');
-
-const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
-document.documentElement.innerHTML = html;
-
-require('../scripts/videos.js');
-require('../scripts/render.js');
+require('./load-page')('index.html');
 
 beforeEach(() => {
   global.fetch = jest.fn();
@@ -20,10 +13,14 @@ test('pushVideosToGitHub creates or updates file', async () => {
     .mockResolvedValueOnce({ status: 201, json: async () => ({ content: { sha: 'abc' } }) });
 
   const token = 'fake-token';
-  const fn = global.window.pushVideosToGitHub || require('../scripts/render.js').pushVideosToGitHub;
+  const fn = window.pushVideosToGitHub;
 
   // call internal helper
-  const res = await fn(token, { owner: 'bati58', repo: 'youtube.com-clone', path: 'data/videos.json' });
+  const res = await fn(token, {
+    owner: 'bati58',
+    repo: 'youtube.com-clone',
+    path: 'data/videos.json',
+  });
   expect(res).toBe(true);
 
   expect(global.fetch).toHaveBeenCalledTimes(2);

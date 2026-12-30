@@ -1,99 +1,174 @@
 .sidebar {
   position: fixed;
-  left: 0;
-  bottom: 0;
-  top: var(--header-height);
-  background-color: var(--color-surface);
-  width: var(--sidebar-width);
-  z-index: 200;
-  padding-top: 5px;
-  transition: transform 0.2s ease;
-  will-change: transform;
+  inset: var(--header-height) auto 0 0;
+  z-index: 40;
+  width: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--bg);
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
 }
 
-.sidebar-link {
-  height: 74px;
+.sidebar:hover {
+  scrollbar-color: var(--muted) transparent;
+}
+
+.nav-group {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sidebar .sidebar-link,
+.group-title {
+  height: 40px;
   display: flex;
+  align-items: center;
+  border-radius: 10px;
+  padding: 0 12px;
+}
+
+.sidebar .sidebar-link {
+  gap: 24px;
+}
+
+.group-title {
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.group-title .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.sidebar .avatar,
+.bottom-nav .avatar {
+  width: 24px;
+  height: 24px;
+}
+
+.sidebar-link[aria-current="page"] {
+  font-weight: 500;
+}
+
+.sidebar [aria-current="page"] {
+  background: var(--soft);
+}
+
+[aria-current="page"] .icon-home {
+  fill: currentcolor;
+}
+
+.sidebar a:hover {
+  background-color: var(--soft);
+}
+
+.sidebar a[aria-current="page"]:hover {
+  background-color: var(--hover);
+}
+
+.sidebar-link span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.sidebar-link.unread {
+  position: relative;
+  padding-right: 24px;
+}
+
+.sidebar-link.unread::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--accent);
+  position: absolute;
+  right: 12px;
+}
+
+.mini {
+  --side-width: 72px;
+}
+
+.mini .sidebar {
+  width: 72px;
+}
+
+.mini .nav-group {
+  padding: 4px;
+  border: 0;
+}
+
+.sidebar .mini-you,
+.bottom-nav,
+.mini .nav-group:not(:first-child),
+.watch-page.mini .sidebar {
+  display: none;
+}
+
+.mini .sidebar-link,
+.bottom-nav .sidebar-link {
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  flex-direction: column;
-  cursor: pointer;
-  position: relative;
-  text-decoration: none;
-  color: inherit;
-}
-
-.sidebar-link:hover {
-  background-color: var(--color-hover);
-}
-
-.sidebar-link.is-active,
-.sidebar-link[aria-current="page"] {
-  background-color: var(--color-hover);
-}
-
-.sidebar-link:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.sidebar-link img {
-  height: 24px;
-  margin-bottom: 4px;
-}
-
-.sidebar-link div {
+  display: flex;
   font-size: 10px;
+  gap: 6px;
+  height: 74px;
+  padding: 0;
 }
 
-.sidebar-link .label {
-  font-size: 10px;
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 45%);
+  z-index: 35;
 }
 
-.sidebar-link .tooltip {
-  position: absolute;
-  top: 100%; /* Position below the entire sidebar-link block */
-  margin-top: 6px; /* Space between label and tooltip */
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: var(--color-tooltip-bg);
-  color: var(--color-tooltip-text);
-  padding: 4px 8px;
-  border-radius: 2px;
-  font-size: 12px;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.15s;
-  pointer-events: none;
-  z-index: 300;
-}
-
-.sidebar-link:hover .tooltip {
-  opacity: 1;
-}
-
-body.sidebar-collapsed {
-  --sidebar-width: 0;
-}
-
-body.sidebar-collapsed .sidebar {
-  transform: translateX(-100%);
-}
-
-@media (max-width: 900px) {
-  body {
-    --sidebar-width: 0;
+@media (max-width: 1179px) {
+  .sidebar-open {
+    --side-width: 72px;
   }
+}
 
-  .sidebar {
-    transform: translateX(-100%);
-  }
-
-  body.sidebar-open .sidebar {
-    transform: translateX(0);
-  }
-
+@media (max-width: 790px) {
+  body,
+  body.mini,
   body.sidebar-open {
-    --sidebar-width: 72px;
+    --side-width: 0;
+  }
+
+  .mini .sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: grid;
+    background-color: var(--bg);
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+    align-items: center;
+    justify-items: center;
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .bottom-nav .sidebar-link {
+    width: 100%;
+    height: 56px;
+    gap: 3px;
+  }
+
+  #mobile-create {
+    background-color: var(--soft);
   }
 }

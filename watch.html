@@ -3,75 +3,76 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Watch — YouTube Clone</title>
-    <meta name="description" content="Watch videos on YouTube Clone" />
-
+    <meta name="description" content="Explore videos, music and Shorts on YouTube Clone." />
+    <link rel="icon" href="icons/favicon.svg" />
+    <link rel="preload" href="fonts/roboto.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles/general.css" />
+    <link rel="stylesheet" href="styles/header.css" />
+    <link rel="stylesheet" href="styles/sidebar.css" />
+    <link rel="stylesheet" href="styles/video.css" />
+    <script src="scripts/videos.js" defer></script>
+    <script src="scripts/icons.js" defer></script>
+    <script src="scripts/library.js" defer></script>
+    <script src="scripts/ui.js" defer></script>
+    <script src="scripts/cards.js" defer></script>
+    <title>Watch – YouTube Clone</title>
     <link rel="stylesheet" href="styles/watch.css" />
-
     <script type="application/ld+json" id="ld-json">
       {}
     </script>
-    <meta name="theme-color" content="#1a73e8" />
-    <meta name="robots" content="index, follow" />
+    <script src="scripts/watch.js" defer></script>
   </head>
-  <body>
-    <a class="skip-link" href="#video-player">Skip to content</a>
-    <header class="header">
-      <div class="left-section">
-        <a class="youtube-home-container" href="index.html" aria-label="YouTube Home">
-          <img class="youtube-logo" src="icons/youtube-logo.svg" alt="" />
-        </a>
-      </div>
-    </header>
-
-    <main id="main-content" role="main">
-      <div class="watch-layout">
-        <section class="watch-main">
-          <div id="video-player" class="video-player" tabindex="0">
-            <!-- iframe will be injected here -->
+  <body class="watch-page">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div id="site-navigation"></div>
+    <main class="watch-layout" id="main-content" tabindex="-1">
+      <section class="watch-main">
+        <div id="video-player" class="video-player"></div>
+        <h1 id="video-title"></h1>
+        <div class="video-meta">
+          <div class="channel-section">
+            <a id="watch-channel">
+              <img id="channel-image" class="avatar" alt="" />
+              <span id="channel-name"></span>
+            </a>
+            <button id="subscribe-button" class="pill primary">Subscribe</button>
           </div>
-
-          <h2 id="video-title" class="video-title">Loading…</h2>
-          <div class="video-meta">
-            <div class="channel-section">
-              <img id="channel-image" class="profile-picture" src="" alt="" />
-              <div>
-                <div id="channel-name" class="channel-name">Channel</div>
-                <button id="subscribe-button" class="subscribe-button">Subscribe</button>
-              </div>
-            </div>
-            <div class="video-actions">
-              <button id="like-button" class="icon-button" aria-pressed="false">👍 Like</button>
-              <button id="save-button" class="icon-button" aria-pressed="false">💾 Save</button>
-            </div>
+          <div class="video-actions">
+            <button id="like-button" class="pill"></button>
+            <button id="share-button" class="pill"></button>
+            <button id="save-button" class="pill"></button>
           </div>
-
-          <div id="description" class="video-description"></div>
-
-          <section class="comments" aria-label="Comments">
-            <h3>Comments</h3>
-            <form id="comment-form">
+        </div>
+        <div class="video-description">
+          <strong id="video-stats"></strong>
+          <p id="description"></p>
+          <a id="external-link" target="_blank" rel="noopener">Watch on YouTube</a>
+        </div>
+        <section class="comments" aria-label="Comments">
+          <h2 id="comment-count">Comments</h2>
+          <form id="comment-form">
+            <img class="avatar" src="channel-pictures/mychannel.png" alt="" />
+            <div>
               <label for="comment-input" class="visually-hidden">Add a comment</label>
               <textarea
                 id="comment-input"
-                rows="2"
-                placeholder="Add a public comment..."
+                rows="1"
+                placeholder="Add a comment…"
+                required
               ></textarea>
-              <button type="submit">Comment</button>
-            </form>
-            <ul id="comments-list" class="comments-list" aria-live="polite"></ul>
-          </section>
+              <div class="comment-actions" hidden>
+                <button type="reset" class="pill">Cancel</button>
+                <button type="submit" class="pill primary" disabled>Comment</button>
+              </div>
+            </div>
+          </form>
+          <ul id="comments-list" aria-live="polite"></ul>
         </section>
-
-        <aside class="suggested" aria-label="Up next">
-          <h3>Up next</h3>
-          <div id="suggested-list"></div>
-        </aside>
-      </div>
+      </section>
+      <aside class="suggested" aria-label="Up next">
+        <h2>Up next</h2>
+        <div id="suggested-list"></div>
+      </aside>
     </main>
-
-    <script src="scripts/videos.js"></script>
-    <script src="scripts/watch.js" defer></script>
   </body>
 </html>

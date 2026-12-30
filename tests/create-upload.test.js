@@ -1,13 +1,6 @@
 /* eslint-env node, jest */
 /** @jest-environment jsdom */
-const fs = require('fs');
-const path = require('path');
-
-const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
-document.documentElement.innerHTML = html;
-
-require('../scripts/videos.js');
-const _renderModule = require('../scripts/render.js');
+require('./load-page')('index.html');
 
 // mock FileReader
 class MockFileReader {
