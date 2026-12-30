@@ -75,7 +75,14 @@ window.feedSections = (() => {
     if (channel && !videos.length) return;
     title.classList.add('visually-hidden');
     if (!channel && profiles.signedIn) {
-      tools.innerHTML = '<div class="channel-banner"></div>';
+      tools.innerHTML = `<div class="channel-banner">
+        <img class="banner-image" alt="Channel banner">
+        <button class="pill">${icon('camera')}${
+        current.banner ? 'Edit banner' : 'Add banner'
+      }</button>
+      </div>`;
+      profiles.showBanner(tools.querySelector('img'), current);
+      tools.querySelector('button').onclick = () => account.editProfile('banner');
     }
     profileHeader(channel, videos, false);
     const tabs = document.createElement('div');

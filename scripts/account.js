@@ -138,24 +138,70 @@ window.account = (() => {
     }
   }
 
-  function editProfile(adding = false) {
-    const profile = adding
+  // Size local uploads for display before storing them with the profile.
+  async function readPicture(file, banner) {
+    const limit = banner ? 6 : 1;
+    if (
+      !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
+      file.size > limit * 1024 * 1024
+    ) {
+      throw new Error(`Choose a PNG, JPG or WebP image up to ${limit} MB.`);
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const scale = Math.min(
+        1,
+        (banner ? 1920 : 360) / image.naturalWidth,
+        (banner ? 1080 : 360) / image.naturalHeight
+      );
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/webp', 0.88);
+    } catch {
+      throw new Error('Could not read this picture. Try a different image.');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function editProfile(mode = 'edit') {
+    const adding = mode === 'add';
+    const bannerOnly = mode === 'banner';
+    const draft = adding
       ? { id: 'user-' + Date.now(), name: '', handle: '', bio: '', avatar: 'icons/guest.svg' }
-      : current;
-    const modal = ui.dialog(
-      adding ? 'Add account' : 'Edit profile',
-      `
-      <p>This profile is stored in this browser.</p>
-      <form class="profile-form">
+      : { ...current };
+    const details = `
         <div class="avatar-picker"><img class="avatar" alt="Profile picture">
-          <label class="pill">Change picture<input type="file" class="visually-hidden" accept="image/png,image/jpeg,image/webp"></label>
+          <label class="pill">Change picture<input id="avatar-input" type="file" class="visually-hidden" accept="image/png,image/jpeg,image/webp"></label>
         </div>
         <label for="display-name">Name</label>
         <input id="display-name" maxlength="50" required autofocus>
         <label for="handle">Handle</label>
         <input id="handle" maxlength="31" placeholder="@channel" required>
         <label for="profile-bio">Description</label>
-        <textarea id="profile-bio" rows="3" maxlength="240" placeholder="Tell viewers about your channel"></textarea>
+        <textarea id="profile-bio" rows="3" maxlength="240" placeholder="Tell viewers about your channel"></textarea>`;
+    const modal = ui.dialog(
+      bannerOnly ? 'Channel banner' : adding ? 'Add account' : 'Edit profile',
+      `<p>${
+        bannerOnly
+          ? 'Choose a wide PNG, JPG or WebP image up to 6 MB.'
+          : 'This profile is stored in this browser.'
+      }</p>
+      <form class="profile-form">
+        <img class="banner-image" alt="Channel banner preview">
+        <div class="banner-actions">
+          <label class="pill">${icon('camera')}<span></span>
+            <input id="banner-input" type="file" class="visually-hidden" accept="image/png,image/jpeg,image/webp">
+          </label>
+          <button type="button" class="pill" id="reset-banner">Reset</button>
+        </div>
+        <label class="banner-position">Vertical position<input type="range" min="0" max="100"></label>
+        ${bannerOnly ? '' : details}
         <p class="form-error" role="alert"></p>
         <div class="modal-actions"><button class="pill" type="button">Cancel</button>
         <button type="submit" class="pill primary">${
@@ -163,63 +209,95 @@ window.account = (() => {
         }</button></div>
       </form>`
     );
-    const name = byId('display-name');
-    const handle = byId('handle');
-    const bio = byId('profile-bio');
-    const image = modal.querySelector('img');
+    if (bannerOnly) modal.classList.add('banner-dialog');
     const error = modal.querySelector('.form-error');
     const submit = modal.querySelector('[type=submit]');
-    let avatar = profile.avatar;
-    name.value = profile.name;
-    handle.value = profile.handle ? '@' + profile.handle : '';
-    bio.value = profile.bio;
-    image.src = avatar;
-    modal.querySelector('[type=file]').onchange = (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-      if (
-        !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
-        file.size > 1024 * 1024
-      ) {
-        error.textContent = 'Choose a PNG, JPG or WebP image under 1 MB.';
-        return;
-      }
-      const reader = new FileReader();
-      submit.disabled = true;
-      reader.onload = () => {
-        avatar = reader.result;
-        image.src = avatar;
-        error.textContent = '';
-        submit.disabled = false;
-      };
-      reader.onerror = () => {
-        error.textContent = 'Could not load this picture.';
-        submit.disabled = false;
-      };
-      reader.readAsDataURL(file);
+    const preview = modal.querySelector('.banner-image');
+    const reset = byId('reset-banner');
+    const position = modal.querySelector('.banner-position input');
+    const avatar = modal.querySelector('.avatar');
+    if (!bannerOnly) {
+      byId('display-name').value = draft.name;
+      byId('handle').value = draft.handle ? '@' + draft.handle : '';
+      byId('profile-bio').value = draft.bio;
+      avatar.src = draft.avatar;
+    }
+    function renderBanner() {
+      profiles.showBanner(preview, draft);
+      modal.querySelector('.banner-actions span').textContent = draft.banner
+        ? 'Change banner'
+        : 'Add banner';
+      reset.hidden = position.parentElement.hidden = !draft.banner;
+      position.value = draft.bannerPosition ?? 50;
+    }
+    renderBanner();
+    position.oninput = () => {
+      draft.bannerPosition = position.valueAsNumber;
+      preview.style.objectPosition = 'center ' + draft.bannerPosition + '%';
     };
+    reset.onclick = () => {
+      delete draft.banner;
+      delete draft.bannerPosition;
+      error.textContent = '';
+      renderBanner();
+      byId('banner-input').focus();
+    };
+    const uploads = modal.querySelectorAll('[type=file]');
+    for (const input of uploads) {
+      input.onchange = async () => {
+        const file = input.files[0];
+        if (!file) return;
+        const banner = input.id === 'banner-input';
+        input.value = '';
+        error.textContent = '';
+        const controls = [submit, reset, ...uploads];
+        controls.forEach((control) => (control.disabled = true));
+        try {
+          const picture = await readPicture(file, banner);
+          if (banner) {
+            draft.banner = picture;
+            draft.bannerPosition = 50;
+            renderBanner();
+          } else {
+            draft.avatar = picture;
+            avatar.src = picture;
+          }
+        } catch (err) {
+          error.textContent = err.message;
+        } finally {
+          controls.forEach((control) => (control.disabled = false));
+        }
+      };
+    }
     modal.querySelector('.modal-actions button').onclick = () => modal.close();
     modal.querySelector('form').onsubmit = (event) => {
       event.preventDefault();
-      const username = handle.value.trim().replace(/^@/, '');
-      if (!name.value.trim() || !/^[\p{L}\p{N}_.-]{3,30}$/u.test(username)) {
+      if (submit.disabled) return;
+      if (!bannerOnly) {
+        draft.name = byId('display-name').value.trim();
+        draft.handle = byId('handle').value.trim().replace(/^@/, '');
+        draft.bio = byId('profile-bio').value.trim();
+        if (!draft.name || !/^[\p{L}\p{N}_.-]{3,30}$/u.test(draft.handle)) {
+          error.textContent =
+            'Enter a name and a 3–30 character handle using letters, numbers, periods, underscores or hyphens.';
+          return;
+        }
+        if (
+          profiles.all.some(
+            (p) => p.id !== draft.id && p.handle.toLowerCase() === draft.handle.toLowerCase()
+          )
+        ) {
+          error.textContent = 'That handle is already in use on this device.';
+          return;
+        }
+      }
+      const list = adding
+        ? [...profiles.all, draft]
+        : profiles.all.map((p) => (p.id === draft.id ? draft : p));
+      if (profiles.change(draft.id, list) === false) {
         error.textContent =
-          'Enter a name and a 3–30 character handle using letters, numbers, periods, underscores or hyphens.';
-        return;
+          'Could not save this profile. Try a smaller image or free up browser storage.';
       }
-      const others = profiles.all.filter((p) => p.id !== profile.id);
-      if (others.some((p) => p.handle.toLowerCase() === username.toLowerCase())) {
-        error.textContent = 'That handle is already in use on this device.';
-        return;
-      }
-      const updated = {
-        id: profile.id,
-        name: name.value.trim(),
-        handle: username,
-        bio: bio.value.trim(),
-        avatar,
-      };
-      profiles.change(updated.id, [...others, updated]);
     };
   }
 
@@ -333,7 +411,7 @@ window.account = (() => {
 
   const actions = {
     back: goBack,
-    add: () => editProfile(true),
+    add: () => editProfile('add'),
     edit: () => editProfile(),
     signout: () => profiles.change('guest'),
     switch: switchAccount,

@@ -34,6 +34,17 @@ window.ui = (() => {
       ${icon(section === 'channel' ? 'user' : section)}<span>${label}</span></a>`;
   }
 
+  function groupHeader(title, id, section) {
+    const link = section
+      ? `<a data-section="${section}" href="index.html#${section}">${title}</a>`
+      : '';
+    return `<h2 class="group-title">${link}
+      <button class="group-toggle" aria-label="${title} submenu" aria-controls="${id}">
+        ${section ? '' : title}${icon('next')}
+      </button>
+    </h2>`;
+  }
+
   byId('site-navigation').innerHTML = `
     <header class="header">
       <div class="left-section">
@@ -78,24 +89,29 @@ window.ui = (() => {
         )}<span>You</span></a>
       </div>
       <div class="nav-group">
-        <a class="group-title" data-section="library" href="index.html#library">You ${icon(
-          'next'
-        )}</a>
-        ${profiles.signedIn ? navLink(['channel', 'Your channel']) : ''}
-        ${personalLinks.map(navLink).join('')}
+        ${groupHeader('You', 'personal-links', 'library')}
+        <div id="personal-links">
+          ${profiles.signedIn ? navLink(['channel', 'Your channel']) : ''}
+          ${personalLinks.map(navLink).join('')}
+        </div>
       </div>
-      <div class="nav-group" id="channel-list"></div>
       <div class="nav-group">
-        <h2 class="group-title">Explore</h2>
-        ${exploreLinks.map(navLink).join('')}
+        ${groupHeader('Subscriptions', 'channel-list', 'subscriptions')}
+        <div id="channel-list"></div>
+      </div>
+      <div class="nav-group">
+        ${groupHeader('Explore', 'explore-links')}
+        <div id="explore-links">${exploreLinks.map(navLink).join('')}</div>
       </div>
       <div class="nav-group more-services">
-        <h2 class="group-title">More from YouTube</h2>
-        <a class="sidebar-link" href="https://www.youtube.com/premium" target="_blank" rel="noopener"><img src="icons/favicon.svg" alt="">YouTube Premium</a>
-        <a class="sidebar-link" href="https://studio.youtube.com/" target="_blank" rel="noopener">${icon(
-          'studio'
-        )}YouTube Studio</a>
-        <a class="sidebar-link" href="https://music.youtube.com/" target="_blank" rel="noopener"><img src="icons/youtube-music.svg" alt="">YouTube Music</a>
+        ${groupHeader('More from YouTube', 'service-links')}
+        <div id="service-links">
+          <a class="sidebar-link" href="https://www.youtube.com/premium" target="_blank" rel="noopener"><img src="icons/favicon.svg" alt="">YouTube Premium</a>
+          <a class="sidebar-link" href="https://studio.youtube.com/" target="_blank" rel="noopener">${icon(
+            'studio'
+          )}YouTube Studio</a>
+          <a class="sidebar-link" href="https://music.youtube.com/" target="_blank" rel="noopener"><img src="icons/youtube-music.svg" alt="">YouTube Music</a>
+        </div>
       </div>
       <div class="nav-group">
         <button class="sidebar-link" id="nav-settings">${icon('settings')}Settings</button>
@@ -222,16 +238,28 @@ window.ui = (() => {
     return notifications;
   }
 
+  for (const toggle of document.querySelectorAll('.group-toggle')) {
+    const submenu = byId(toggle.getAttribute('aria-controls'));
+    const key = 'sidebar:' + submenu.id;
+    const setExpanded = (expanded) => {
+      submenu.hidden = !expanded;
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.title = (expanded ? 'Collapse ' : 'Expand ') + toggle.getAttribute('aria-label');
+    };
+    setExpanded(library.read(key, '1') === '1');
+    toggle.onclick = () => {
+      setExpanded(submenu.hidden);
+      library.write(key, submenu.hidden ? '0' : '1');
+    };
+  }
+
   let expandedChannels = false;
   function updateChannels() {
     const notifications = updateNotifications();
     const list = byId('channel-list');
     const channels = library.subscriptions();
-    list.hidden = !channels.length;
-    list.innerHTML =
-      '<a class="group-title" href="index.html#subscriptions">Subscriptions ' +
-      icon('next') +
-      '</a>';
+    list.parentElement.hidden = !channels.length;
+    list.replaceChildren();
     for (const video of expandedChannels ? channels : channels.slice(0, 5)) {
       const link = channelLink(video);
       if (notifications.includes(video) && !badge.hidden) link.classList.add('unread');

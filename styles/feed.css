@@ -17,12 +17,33 @@
 }
 
 .channel-banner {
+  position: relative;
   margin-top: 16px;
-  width: 100%;
-  min-height: 104px;
-  aspect-ratio: 6.15;
-  background: url("../icons/channel-banner.svg") center / cover;
+}
+
+.channel-banner .banner-image {
   border-radius: 16px;
+}
+
+.channel-banner .pill {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgb(0 0 0 / 65%);
+  color: white;
+  padding-inline: 12px;
+}
+
+.channel-banner .pill:hover {
+  background: rgb(0 0 0 / 85%);
+}
+
+.channel-banner .pill:focus-visible {
+  outline-color: white;
+}
+
+.channel-banner .icon {
+  width: 20px;
 }
 
 .profile-header {

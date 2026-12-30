@@ -13,10 +13,13 @@ Use a local HTTP server for playback and consistent storage between pages. The s
 - Press `/` to search. Use the arrow keys to select a suggestion, then filter results by video type or duration. Voice search requires browser support and microphone permission.
 - Open a video's menu to save it to Watch later or a custom playlist, add it to the queue, share its YouTube link or browse its channel. Start playback from the queue to advance automatically. **Play all** replaces the queue with the selected playlist.
 - Open **You** for history, playlists, Watch later and liked videos. Choose **Your channel** to customize your profile or manage local videos.
+- Use the arrows beside **You**, **Subscriptions**, **Explore** and **More from YouTube** to collapse or expand each group. The sidebar remembers your choices for each profile.
 - Select **Create** to add a YouTube link and an optional thumbnail. Remove added links from the **Your videos** menu.
 - On the watch page, use `T` for theater mode on desktop. Use the up and down arrow keys to browse Shorts. Press `?` for keyboard shortcuts.
 
 ## Profiles and privacy
+
+Open **Your channel** and select **Add banner** or **Edit banner** to choose a PNG, JPG or WebP up to 6 MB. Adjust the vertical position in the preview, then select **Save**. Choose **Reset** and save to restore the original banner. You can also change the banner in **Edit profile**.
 
 Select the avatar to edit your name, handle, picture and channel description. **Switch account** lets you add or select a local profile. The original PixelRoots Studio profile retains saved activity from earlier versions. **Sign out** starts a guest session whose activity lasts for the tab. Anyone using this browser can select an existing profile. There is no Google sign-in.
 

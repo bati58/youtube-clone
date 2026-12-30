@@ -80,12 +80,7 @@
   padding: 8px 16px;
 }
 
-.sidebar button {
-  width: 100%;
-}
-
-.account-row:hover,
-.sidebar button:hover {
+.account-row:hover {
   background-color: var(--soft);
 }
 
@@ -196,6 +191,48 @@ body:has(.sheet[open]) {
   color: #e53036;
 }
 
+.dialog.banner-dialog {
+  width: min(760px, 100%);
+}
+
+.banner-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1600 / 260;
+  object-fit: cover;
+  background: var(--soft);
+  border-radius: 10px;
+}
+
+.profile-form .banner-image {
+  margin-top: 16px;
+}
+
+.banner-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.banner-actions .icon-camera {
+  width: 20px;
+}
+
+.profile-form .banner-position {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.banner-position input[type="range"] {
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 .avatar-picker {
   margin-top: 16px;
   display: flex;
@@ -208,12 +245,14 @@ body:has(.sheet[open]) {
   height: 72px;
 }
 
+.banner-actions label,
 .avatar-picker label {
   margin: 0;
   display: inline-flex;
   cursor: pointer;
 }
 
+.banner-actions label:focus-within,
 .avatar-picker label:focus-within {
   outline: 2px solid var(--accent);
 }
@@ -231,24 +270,15 @@ body:has(.sheet[open]) {
   border-radius: 6px;
 }
 
-.sidebar button[aria-expanded="true"] .icon-down {
-  transform: rotate(180deg);
-}
-
-.more-services img {
-  width: 24px;
-  height: 24px;
-}
-
-.more-services .icon-studio {
-  color: var(--red);
-}
-
-.dark .more-services img:last-of-type[src*="music"] {
-  filter: invert(1);
-}
-
 @media (max-width: 650px) {
+  .banner-image {
+    aspect-ratio: 3.5;
+  }
+
+  .banner-actions .pill {
+    padding-inline: 10px;
+  }
+
   body:has(#account-panel:not([hidden])) {
     overflow: hidden;
   }

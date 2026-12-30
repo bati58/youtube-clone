@@ -30,7 +30,7 @@ coverage/
 *.sublime-project
 
 # OS files
-.DS_Store
+*.DS_Store
 Thumbs.db
 
 # Environment variables
@@ -40,9 +40,6 @@ Thumbs.db
 # Misc
 .cache/
 *.tgz
-
-# MacOS files
-*.DS_Store
 
 # Editor directories and files
 *.swp

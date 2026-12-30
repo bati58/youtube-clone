@@ -227,12 +227,16 @@
   margin: 16px 0 4px;
 }
 
-.dialog input:not([type="checkbox"]) {
+.dialog input:not([type="checkbox"], [type="range"], .visually-hidden) {
   font-size: 16px;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 9px 12px;
+  width: 100%;
+}
+
+.dialog input[type="range"] {
   width: 100%;
 }
 

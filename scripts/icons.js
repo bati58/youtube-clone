@@ -2,6 +2,8 @@
 window.icon = (() => {
   const paths = {
     edit: 'M4 16 16.5 3.5a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1Zm10-10 4 4',
+    camera:
+      'M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
     switch: 'M5 8h15l-4-4m3 12H4l4 4M4 8v5m16 3v-5',
     logout: 'M11 3H4v18h7m-2-9h13l-5-5m5 5-5 5',
     studio: 'm12 2 9 5v10l-9 5-9-5V7ZM10 9v6l5-3Z',
@@ -21,7 +23,6 @@ window.icon = (() => {
     pause: 'M8 5v14m8-14v14',
     play: 'M6 3v18l15-9Z',
     sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
-    copy: 'M9 8h12v14H9ZM5 17H3V2h12v2',
     menu: 'M3 6h18M3 12h18M3 18h18',
     back: 'M20 12H4m7-7-7 7 7 7',
     next: 'm9 6 6 6-6 6',
@@ -37,7 +38,6 @@ window.icon = (() => {
       'M7 3h10M4.5 6h15M4 9h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z',
     history: 'M3 11a9 9 0 1 1 2 7M2 5v6h6m4-4v5l4 2.5',
     playlists: 'M3 5h17M3 11h10M3 17h8',
-    library: 'M3 7v14h14M6 3h15v15H6Z',
     videos: 'M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2Z',
     later: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM12 6.5V12l4 2.5',
     liked:
@@ -59,7 +59,6 @@ window.icon = (() => {
     shorts: 'M10 9v6l5-3Z',
     subscriptions: 'M10 12v6l5-3Z',
     videos: 'M10 8v8l6-4Z',
-    library: 'M12 7v7l5-3.5Z',
     playlists: 'M15 12v10l7-5Z',
     mic: 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Zm-4 6h1.6v1A5.4 5.4 0 0 0 17.4 12v-1H19v1a7 7 0 0 1-6.2 6.95V22h-1.6v-3.05A7 7 0 0 1 5 12Z',
     more: 'M12 4a1.65 1.65 0 1 1 0 3.3A1.65 1.65 0 1 1 12 4M12 10.35a1.65 1.65 0 1 1 0 3.3 1.65 1.65 0 1 1 0-3.3M12 16.7a1.65 1.65 0 1 1 0 3.3 1.65 1.65 0 1 1 0-3.3',

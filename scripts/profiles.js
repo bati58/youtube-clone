@@ -33,13 +33,18 @@ window.profiles = (() => {
   const signedIn = current.id !== 'guest';
   const prefix = current.id === 'default' ? '' : 'profile:' + current.id + ':';
 
+  function showBanner(image, profile) {
+    image.src = profile.banner || 'icons/channel-banner.svg';
+    image.style.objectPosition = 'center ' + (profile.bannerPosition ?? 50) + '%';
+  }
+
   function change(id, list) {
     try {
       if (list) localStorage.setItem('profiles', JSON.stringify(list));
       localStorage.setItem('activeProfile', id);
     } catch {
       window.ui.toast('Could not save the profile. Check your browser storage.');
-      return;
+      return false;
     }
     if (id === current.id) location.reload();
     else location.assign('index.html');
@@ -55,5 +60,5 @@ window.profiles = (() => {
     if (event.persisted) refresh();
   });
 
-  return { all, current, signedIn, prefix, change };
+  return { all, current, signedIn, prefix, change, showBanner };
 })();

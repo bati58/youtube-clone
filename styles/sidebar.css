@@ -20,7 +20,8 @@
 }
 
 .sidebar .sidebar-link,
-.group-title {
+.group-title a,
+.group-toggle {
   height: 40px;
   display: flex;
   align-items: center;
@@ -29,18 +30,57 @@
 }
 
 .sidebar .sidebar-link {
+  width: 100%;
   gap: 24px;
 }
 
 .group-title {
-  gap: 8px;
+  display: flex;
   font-size: 16px;
   font-weight: 600;
 }
 
+.group-title a {
+  flex: 1;
+}
+
+.group-toggle {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.group-title a + .group-toggle {
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+
 .group-title .icon {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+  transition: transform 150ms ease;
+}
+
+.group-toggle[aria-expanded="true"] .icon {
+  transform: rotate(90deg);
+}
+
+.sidebar-link[aria-expanded="true"] .icon-down {
+  transform: rotate(180deg);
+}
+
+.more-services img {
+  width: 24px;
+  height: 24px;
+}
+
+.more-services .icon-studio {
+  color: var(--red);
+}
+
+.dark .more-services img[src*="music"] {
+  filter: invert(1);
 }
 
 .sidebar .avatar,
@@ -61,7 +101,8 @@
   fill: currentcolor;
 }
 
-.sidebar a:hover {
+.sidebar a:hover,
+.sidebar button:hover {
   background-color: var(--soft);
 }
 
