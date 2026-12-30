@@ -49,6 +49,7 @@
 }
 
 .search-form {
+  position: relative;
   flex: 1;
   min-width: 0;
   height: 40px;
@@ -137,8 +138,8 @@
   overflow-y: auto;
 }
 
-.popover > button,
-.popover a,
+.popover:where(:not(#account-panel)) > button,
+.popover:where(:not(#account-panel)) a,
 .popover-heading {
   display: flex;
   width: 100%;
@@ -147,8 +148,8 @@
   padding: 10px 16px;
 }
 
-.popover > button:hover,
-.popover a:hover {
+.popover:where(:not(#account-panel)) > button:hover,
+.popover:where(:not(#account-panel)) a:hover {
   background-color: var(--hover);
 }
 
@@ -157,32 +158,6 @@
   font-weight: 500;
   border-bottom: 1px solid var(--line);
   margin-bottom: 6px;
-}
-
-#theme-button span {
-  margin-left: auto;
-  background-color: var(--muted);
-  width: 32px;
-  height: 16px;
-  border-radius: 12px;
-}
-
-#theme-button span::before {
-  content: "";
-  display: block;
-  background-color: var(--bg);
-  width: 12px;
-  height: 12px;
-  margin: 2px;
-  border-radius: 50%;
-}
-
-#theme-button[aria-pressed="true"] span {
-  background-color: var(--accent);
-}
-
-#theme-button[aria-pressed="true"] span::before {
-  margin-left: auto;
 }
 
 #notifications-panel {
@@ -360,5 +335,65 @@
 
   .dialog {
     padding: 20px 16px;
+  }
+}
+
+#search-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 10px 0;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 18%);
+  max-height: min(390px, 60dvh);
+  overflow-y: auto;
+}
+
+#search-options [role="option"] {
+  min-height: 42px;
+  padding: 6px 16px;
+  font-size: 16px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 14px;
+}
+
+#search-options [aria-selected="true"],
+#search-options [role="option"]:hover {
+  background-color: var(--hover);
+}
+
+#search-options span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  flex: 1;
+}
+
+#search-options .icon {
+  width: 20px;
+}
+
+#account-backdrop {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  #account-backdrop:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+  }
+
+  #search-options {
+    position: fixed;
+    top: var(--header-height);
+    max-height: calc(100dvh - var(--header-height));
+    border-radius: 0 0 12px 12px;
   }
 }

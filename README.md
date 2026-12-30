@@ -2,7 +2,7 @@
 
 A responsive, front-end YouTube demo built with HTML, CSS and vanilla JavaScript. The home feed includes 16 videos and six Shorts. Titles, view counts, notifications and initial subscriptions come from a sample catalog.
 
-![Desktop home feed](thumbnails/webpage-screenshot.jpg)
+![Desktop home feed with the profile menu open](thumbnails/webpage-screenshot.jpg)
 
 ## Run locally
 
@@ -12,22 +12,27 @@ Use a local HTTP server for playback and consistent storage between pages. The s
 
 ## Using the demo
 
-- Press `/` to focus search. Filter by topic, channel or title. Voice search depends on browser support and microphone permission.
-- Open a video's menu to like it, save it to Watch later, copy its YouTube link or browse its channel.
-- Use the sidebar or mobile navigation to open Shorts, subscriptions and your library. History lists recently opened videos.
-- Select **Create** to add a YouTube link and an optional custom thumbnail. You can find it again in **Your videos**.
-- Select your profile picture to switch between light and dark themes.
+- Press `/` to search. Use the arrow keys to select a suggestion, then filter results by video type or duration. Voice search requires browser support and microphone permission.
+- Open a video's menu to save it to Watch later or a custom playlist, add it to the queue, share its YouTube link or browse its channel. Start playback from the queue to advance automatically. **Play all** replaces the queue with the selected playlist.
+- Open **You** for history, playlists, Watch later and liked videos. Choose **Your channel** to customize your profile or manage local videos.
+- Select **Create** to add a YouTube link and an optional thumbnail. Remove added links from the **Your videos** menu.
+- On the watch page, use `T` for theater mode on desktop. Use the up and down arrow keys to browse Shorts. Press `?` for keyboard shortcuts.
 
-Added links, thumbnails, theme, subscriptions, likes, saved videos, history and comments live in this browser's local storage. They do not change a YouTube account. Clearing site data removes local changes.
+## Profiles and privacy
 
-The optional **Sync to GitHub** action in the account menu writes the regular video catalog, including local additions and uploaded thumbnails, to `data/videos.json` in `bati58/youtube.com-clone`. It requires repository write access. The remember option stores the token in browser local storage. The site still loads its built-in catalog from `scripts/videos.js`.
+Select the avatar to edit your name, handle, picture and channel description. **Switch account** lets you add or select a local profile. The original PixelRoots Studio profile retains saved activity from earlier versions. **Sign out** starts a guest session whose activity lasts for the tab. Anyone using this browser can select an existing profile. There is no Google sign-in.
+
+Each profile keeps its own local videos, subscriptions, comments, likes, playlists, history and preferences. Queues last for the tab. Choose **Your data in YouTube** to pause or clear search and watch history. Clearing watch history also removes saved playback positions. **Appearance** offers light, dark and device themes. **Settings** controls progress bars, the notification badge and the Home Shorts shelf.
+
+The optional **Settings → Sync to GitHub** action writes the regular video catalog, including local additions and uploaded thumbnails, to `data/videos.json` in `bati58/youtube.com-clone`. It requires repository write access. The remember option stores the token in browser local storage. The site still loads its built-in catalog from `scripts/videos.js`.
 
 ## Development
 
 - `npm run ci` runs ESLint, Stylelint and the Jest tests.
 - `scripts/videos.js` contains the catalog. `scripts/library.js` manages local data and YouTube URL parsing.
 - `scripts/ui.js`, `scripts/icons.js` and `scripts/cards.js` provide the shared navigation, icons, menus and video cards.
-- `scripts/render.js` handles the feed. `scripts/create.js` handles adding videos and the optional GitHub sync. `scripts/watch.js` handles playback, recommendations and comments.
+- `scripts/profiles.js` and `scripts/account.js` handle local profiles and preferences. `scripts/collections.js` manages playlists and the queue.
+- `scripts/render.js`, `scripts/search.js` and `scripts/sections.js` handle the feed, search and library pages. `scripts/create.js` handles adding videos and the optional GitHub sync. `scripts/watch.js` uses the YouTube IFrame API for playback progress and queue navigation.
 
 ## Assets
 

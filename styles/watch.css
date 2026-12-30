@@ -87,11 +87,12 @@
   color: var(--text);
 }
 
-#like-button[aria-pressed="true"] :where(.icon) {
+.reaction-group button[aria-pressed="true"] :where(.icon) {
   fill: currentcolor;
 }
 
 .video-actions {
+  position: relative;
   gap: 8px;
 }
 
@@ -213,6 +214,12 @@
   line-height: 17px;
 }
 
+.suggested,
+.watch-main,
+.watch-details {
+  min-width: 0;
+}
+
 .watch-short .watch-main {
   width: min(100%, 500px);
   margin-inline: auto;
@@ -268,5 +275,138 @@
   .short-navigation .pill {
     padding: 0 10px;
     gap: 4px;
+  }
+}
+
+.reaction-group {
+  display: flex;
+  align-items: center;
+}
+
+#like-button {
+  border-radius: 24px 0 0 24px;
+}
+
+#dislike-button {
+  position: relative;
+  border-radius: 0 24px 24px 0;
+  padding: 0 12px;
+}
+
+#dislike-button::before {
+  content: "";
+  position: absolute;
+  inset: 7px auto 7px 0;
+  width: 1px;
+  background: var(--border);
+}
+
+#dislike-button .icon {
+  transform: rotate(180deg);
+}
+
+#theater-button,
+#watch-more {
+  width: 36px;
+  padding: 0;
+}
+
+#watch-more .icon {
+  transform: rotate(90deg);
+}
+
+#watch-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 222px;
+  z-index: 12;
+}
+
+.recommendation-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 0 16px;
+}
+
+.recommendation-filters .chip {
+  font-size: 13px;
+  padding-inline: 10px;
+}
+
+.suggested .quick-actions {
+  display: none;
+}
+
+@media (min-width: 1001px) {
+  .theater .watch-layout {
+    align-items: start;
+    padding-top: var(--header-height);
+    max-width: none;
+  }
+
+  .theater .watch-main {
+    display: contents;
+  }
+
+  .theater .video-player {
+    grid-column: 1 / -1;
+    border-radius: 0;
+    height: min(75vh, 56.25vw);
+    aspect-ratio: auto;
+    margin-inline: -28px;
+  }
+
+  .theater .play-button img {
+    object-fit: contain;
+  }
+
+  .theater #video-title {
+    margin-top: 0;
+  }
+
+  .theater .watch-details {
+    width: min(100%, 1140px);
+    justify-self: end;
+  }
+}
+
+@media (max-width: 1000px) {
+  #theater-button {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .video-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .video-actions .icon {
+    height: 20px;
+    width: 20px;
+  }
+
+  #dislike-button {
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 390px) {
+  .video-actions .pill,
+  #dislike-button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 358px) {
+  #share-button {
+    font-size: 0;
+    gap: 0;
   }
 }

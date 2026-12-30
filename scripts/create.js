@@ -107,17 +107,21 @@
     if (submit.disabled) return;
     const data = new FormData(form);
     const href = urlInput.value.trim();
+    const { current } = window.profiles;
+    const author = data.get('author').trim();
+    const owned = !author || author === current.name;
     const video = {
       id: 'local-' + Date.now(),
       title: titleInput.value.trim(),
       href,
-      author: data.get('author').trim() || 'Your channel',
+      author: author || current.name,
+      owned,
       thumbnail:
         upload ||
         data.get('thumbnail').trim() ||
         `https://i.ytimg.com/vi/${library.youtubeId(href)}/mqdefault.jpg`,
       duration: data.get('duration').trim(),
-      channelImage: 'channel-pictures/mychannel.png',
+      channelImage: owned ? current.avatar : 'icons/guest.svg',
       stats: '0 views',
     };
     if (!library.add(video)) return;
@@ -139,7 +143,9 @@
       throw new Error('GitHub response ' + response.status);
     const body = {
       message: 'sync: update videos.json',
-      content: btoa(unescape(encodeURIComponent(JSON.stringify(videos, null, 2)))),
+      content: btoa(
+        unescape(encodeURIComponent(JSON.stringify(library.catalogData(videos), null, 2)))
+      ),
     };
     if (response.status === 200) body.sha = (await response.json()).sha;
     const result = await fetch(url, {

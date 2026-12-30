@@ -10,10 +10,16 @@
     <link rel="stylesheet" href="styles/header.css" />
     <link rel="stylesheet" href="styles/sidebar.css" />
     <link rel="stylesheet" href="styles/video.css" />
+    <link rel="stylesheet" href="styles/account.css" />
+    <link rel="stylesheet" href="styles/collections.css" />
     <script src="scripts/videos.js" defer></script>
     <script src="scripts/icons.js" defer></script>
+    <script src="scripts/profiles.js" defer></script>
     <script src="scripts/library.js" defer></script>
     <script src="scripts/ui.js" defer></script>
+    <script src="scripts/account.js" defer></script>
+    <script src="scripts/search.js" defer></script>
+    <script src="scripts/collections.js" defer></script>
     <script src="scripts/cards.js" defer></script>
     <title>Watch – YouTube Clone</title>
     <link rel="stylesheet" href="styles/watch.css" />
@@ -28,49 +34,78 @@
     <main class="watch-layout" id="main-content" tabindex="-1">
       <section class="watch-main">
         <div id="video-player" class="video-player"></div>
-        <h1 id="video-title"></h1>
-        <div class="video-meta">
-          <div class="channel-section">
-            <a id="watch-channel">
-              <img id="channel-image" class="avatar" alt="" />
-              <span id="channel-name"></span>
-            </a>
-            <button id="subscribe-button" class="pill primary">Subscribe</button>
-          </div>
-          <div class="video-actions">
-            <button id="like-button" class="pill"></button>
-            <button id="share-button" class="pill"></button>
-            <button id="save-button" class="pill"></button>
-          </div>
-        </div>
-        <div class="video-description">
-          <strong id="video-stats"></strong>
-          <p id="description"></p>
-          <a id="external-link" target="_blank" rel="noopener">Watch on YouTube</a>
-        </div>
-        <section class="comments" aria-label="Comments">
-          <h2 id="comment-count">Comments</h2>
-          <form id="comment-form">
-            <img class="avatar" src="channel-pictures/mychannel.png" alt="" />
-            <div>
-              <label for="comment-input" class="visually-hidden">Add a comment</label>
-              <textarea
-                id="comment-input"
-                rows="1"
-                placeholder="Add a comment…"
-                required
-              ></textarea>
-              <div class="comment-actions" hidden>
-                <button type="reset" class="pill">Cancel</button>
-                <button type="submit" class="pill primary" disabled>Comment</button>
+        <div class="watch-details">
+          <h1 id="video-title"></h1>
+          <div class="video-meta">
+            <div class="channel-section">
+              <a id="watch-channel">
+                <img id="channel-image" class="avatar" alt="" />
+                <span id="channel-name"></span>
+              </a>
+              <button id="subscribe-button" class="pill primary">Subscribe</button>
+            </div>
+            <div class="video-actions">
+              <div class="reaction-group">
+                <button id="like-button" class="pill"></button>
+                <button
+                  id="dislike-button"
+                  class="pill"
+                  aria-label="Dislike"
+                  title="Dislike"
+                ></button>
+              </div>
+              <button id="share-button" class="pill"></button>
+              <button id="save-button" title="Watch later" class="pill"></button>
+              <button
+                id="theater-button"
+                class="pill"
+                aria-label="Theater mode"
+                aria-pressed="false"
+                title="Theater mode (T)"
+              ></button>
+              <button
+                id="watch-more"
+                class="pill"
+                aria-label="More actions"
+                aria-expanded="false"
+                aria-controls="watch-options"
+              ></button>
+              <div id="watch-options" class="popover" hidden>
+                <button id="save-list-button"></button>
+                <button id="queue-button"></button>
               </div>
             </div>
-          </form>
-          <ul id="comments-list" aria-live="polite"></ul>
-        </section>
+          </div>
+          <div class="video-description">
+            <strong id="video-stats"></strong>
+            <p id="description"></p>
+            <a id="external-link" target="_blank" rel="noopener">Watch on YouTube</a>
+          </div>
+          <section class="comments" aria-label="Comments">
+            <h2 id="comment-count">Comments</h2>
+            <form id="comment-form">
+              <img class="avatar" src="channel-pictures/mychannel.png" alt="" />
+              <div>
+                <label for="comment-input" class="visually-hidden">Add a comment</label>
+                <textarea
+                  id="comment-input"
+                  rows="1"
+                  placeholder="Add a comment…"
+                  required
+                ></textarea>
+                <div class="comment-actions" hidden>
+                  <button type="reset" class="pill">Cancel</button>
+                  <button type="submit" class="pill primary" disabled>Comment</button>
+                </div>
+              </div>
+            </form>
+            <ul id="comments-list" aria-live="polite"></ul>
+          </section>
+        </div>
       </section>
       <aside class="suggested" aria-label="Up next">
         <h2>Up next</h2>
+        <div class="recommendation-filters" role="group" aria-label="Filter recommendations"></div>
         <div id="suggested-list"></div>
       </aside>
     </main>

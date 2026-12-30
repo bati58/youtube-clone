@@ -1,0 +1,298 @@
+#account-panel {
+  width: min(320px, 96vw);
+  top: 8px;
+  right: 72px;
+  max-height: calc(100dvh - 16px);
+  padding: 0 0 8px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: 14px;
+}
+
+#account-button[aria-expanded="true"] {
+  background: none;
+  outline: 1.5px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.account-identity {
+  display: flex;
+  padding: 16px 12px 14px 16px;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.account-identity > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-identity .avatar,
+.profile-option .avatar {
+  width: 42px;
+  height: 42px;
+}
+
+.account-identity strong,
+.account-identity span,
+.profile-option strong,
+.profile-option small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.account-identity strong,
+.profile-option strong {
+  font-weight: 500;
+}
+
+.account-identity a {
+  color: var(--accent);
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.account-identity a:hover {
+  text-decoration: underline;
+}
+
+.account-group {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.account-group:last-child {
+  padding-bottom: 0;
+}
+
+.account-row,
+.detail-title {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 16px;
+  text-align: left;
+  min-height: 42px;
+  padding: 8px 16px;
+}
+
+.sidebar button {
+  width: 100%;
+}
+
+.account-row:hover,
+.sidebar button:hover {
+  background-color: var(--soft);
+}
+
+:where(.dark) .account-row:hover {
+  background-color: var(--hover);
+}
+
+.account-row:focus-visible {
+  outline-offset: -3px;
+}
+
+.account-row > span {
+  min-width: 0;
+  flex: 1;
+}
+
+.account-row .icon-next {
+  width: 18px;
+}
+
+.account-row .icon-open {
+  width: 16px;
+  color: var(--muted);
+}
+
+.account-row.option[aria-pressed="false"] .icon {
+  visibility: hidden;
+}
+
+.profile-option small,
+.account-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.detail-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  padding: 4px 8px;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-note {
+  margin: 14px 16px 8px;
+}
+
+.preference::after {
+  content: "";
+  border-radius: 18px;
+  background: var(--muted);
+  margin-left: auto;
+  width: 36px;
+  height: 20px;
+  flex: none;
+  background-image: radial-gradient(circle at 10px, white 7px, transparent 8px);
+}
+
+.preference[aria-checked="true"]::after {
+  background-color: var(--accent);
+  background-position: 16px 0;
+}
+
+.sign-in {
+  color: var(--accent);
+  border: 1px solid var(--border);
+  background: transparent;
+  padding-inline: 10px 14px;
+}
+
+.no-notifications {
+  padding: 20px;
+  color: var(--muted);
+}
+
+body:has(.sheet[open]) {
+  overflow: hidden;
+}
+
+.sheet {
+  position: fixed;
+  border: none;
+  color: var(--text);
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.sheet h2 {
+  padding-right: 32px;
+}
+
+.profile-form textarea {
+  width: 100%;
+  padding: 12px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.profile-form .form-error {
+  color: #e53036;
+}
+
+.avatar-picker {
+  margin-top: 16px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.avatar-picker .avatar {
+  width: 72px;
+  height: 72px;
+}
+
+.avatar-picker label {
+  margin: 0;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.avatar-picker label:focus-within {
+  outline: 2px solid var(--accent);
+}
+
+.shortcut-list > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.shortcut-list kbd {
+  padding: 4px 8px;
+  background: var(--soft);
+  border-radius: 6px;
+}
+
+.sidebar button[aria-expanded="true"] .icon-down {
+  transform: rotate(180deg);
+}
+
+.more-services img {
+  width: 24px;
+  height: 24px;
+}
+
+.more-services .icon-studio {
+  color: var(--red);
+}
+
+.dark .more-services img:last-of-type[src*="music"] {
+  filter: invert(1);
+}
+
+@media (max-width: 650px) {
+  body:has(#account-panel:not([hidden])) {
+    overflow: hidden;
+  }
+
+  #account-panel {
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 46px);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 40%);
+  }
+
+  #account-panel::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 8px;
+    margin: 8px auto 0;
+    background: var(--border);
+  }
+
+  .account-row {
+    min-height: 46px;
+    padding-inline: 20px;
+    font-size: 15px;
+  }
+
+  .account-identity {
+    padding-inline: 20px;
+  }
+
+  .sign-in {
+    font-size: 13px;
+    gap: 4px;
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 350px) {
+  .sign-in .icon {
+    display: none;
+  }
+}

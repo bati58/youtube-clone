@@ -2,9 +2,15 @@
   const { videos, shorts, icon, library, cards, ui } = window;
   const { byId, sections } = ui;
   const { catalog } = library;
+  const { feedSections, collections } = window;
+  const tools = byId('feed-tools');
+  let resultType = 'All';
+  let duration = 'any';
   const grid = byId('video-grid');
   const heading = byId('feed-title');
   const empty = byId('empty-state');
+  const addFirst = byId('add-first-video');
+  addFirst.onclick = () => byId('create-button').click();
   const search = byId('search-input');
   const topicList = byId('topic-list');
   const previous = byId('previous-topics');
@@ -44,25 +50,13 @@
         return catalog.filter(library.subscribed);
       case 'history':
         return library.history();
+      case 'channel':
       case 'videos':
         return library.added;
       case 'later':
         return catalog.filter((video) => library.read('saved:' + video.id) === '1');
       case 'liked':
         return catalog.filter((video) => library.read('liked:' + video.id) === '1');
-      case 'library':
-        return [
-          ...new Set([
-            ...library.history(),
-            ...library.added,
-            ...catalog.filter(
-              (video) =>
-                video.section === 'library' ||
-                library.read('saved:' + video.id) === '1' ||
-                library.read('liked:' + video.id) === '1'
-            ),
-          ]),
-        ];
       case 'music':
         return videos.filter((video) => video.section === 'music');
       case 'learning':
@@ -80,6 +74,8 @@
     if (search.value.trim()) url.searchParams.set('q', search.value.trim());
     if (topic !== 'All') url.searchParams.set('topic', topic);
     if (channel) url.searchParams.set('channel', channel);
+    if (section === 'playlists' && params.has('list'))
+      url.searchParams.set('list', params.get('list'));
     url.hash = section === 'home' ? '' : section;
     if (url.href !== location.href) history.replaceState(null, '', url);
   }
@@ -100,10 +96,12 @@
       </div><div class="shorts-list"></div>`;
     block.querySelector('.shorts-header').hidden = !shelf;
     block.querySelector('button').onclick = () => {
-      block.remove();
-      library.write('hideShorts', '1');
-      ui.toast('Shorts hidden on Home. Open Shorts in the menu to show them again.');
+      if (library.write('showShorts', '0')) {
+        block.remove();
+        ui.toast('Shorts hidden on Home. Show them again in Settings.');
+      }
     };
+    if (search.value.trim()) block.querySelector('button').hidden = true;
     for (const short of items) {
       const link = document.createElement('a');
       link.className = 'short';
@@ -117,19 +115,44 @@
     return block;
   }
 
-  function playlists() {
-    for (const key of ['later', 'liked']) {
-      const link = document.createElement('a');
-      link.href = 'index.html#' + key;
-      link.className = 'playlist';
-      const count = catalog.filter(
-        (v) => library.read((key === 'later' ? 'saved:' : 'liked:') + v.id) === '1'
-      ).length;
-      link.innerHTML = `${icon(key)}<h2>${sections[key]}</h2><span>${count} video${
-        count === 1 ? '' : 's'
-      }</span>`;
-      grid.append(link);
+  function filters() {
+    tools.innerHTML = `<div class="page-actions search-filters">
+      <label>${icon('filter')}<select aria-label="Filter by duration">
+      <option value="any">Any duration</option><option value="short">Under 4 minutes</option>
+      <option value="medium">4–20 minutes</option><option value="long">Over 20 minutes</option>
+      </select></label></div>`;
+    const dropdown = tools.querySelector('select');
+    dropdown.value = duration;
+    dropdown.disabled = resultType === 'Shorts';
+    dropdown.onchange = () => {
+      duration = dropdown.value;
+      render();
+      tools.querySelector('select').focus();
+    };
+    for (const label of ['Shorts', 'Videos', 'All']) {
+      const chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.textContent = label;
+      chip.setAttribute('aria-pressed', String(label === resultType));
+      chip.onclick = () => {
+        resultType = label;
+        if (label === 'Shorts') duration = 'any';
+        render();
+        tools.querySelector('[aria-pressed="true"]').focus();
+      };
+      tools.firstElementChild.prepend(chip);
     }
+  }
+
+  function matchesDuration(video) {
+    if (duration === 'any') return true;
+    if (!video.duration) return false;
+    const seconds = video.duration
+      .split(':')
+      .reduce((total, value) => total * 60 + Number(value), 0);
+    if (duration === 'short') return seconds < 240;
+    if (duration === 'long') return seconds > 1200;
+    return seconds >= 240 && seconds <= 1200;
   }
 
   function render() {
@@ -145,29 +168,50 @@
     });
     heading.textContent = title;
     heading.classList.toggle('visually-hidden', home && !query);
-    document.querySelector('.topics').hidden = !home;
+    document.querySelector('.topics').hidden = !home || Boolean(query);
+    document.title = home && !query ? 'YouTube Clone' : title + ' – YouTube Clone';
+    grid.classList.toggle(
+      'result-list',
+      Boolean(query) || ['history', 'later', 'liked'].includes(section)
+    );
+    tools.replaceChildren();
+    byId('results-count').textContent = '';
     for (const chip of topicList.children)
       chip.setAttribute('aria-pressed', String(chip.textContent === topic));
     grid.replaceChildren();
     empty.hidden = true;
-    if (section === 'playlists') {
-      playlists();
-      return;
-    }
+    if (section === 'library') return feedSections.libraryPage();
+    const list =
+      section === 'playlists' && collections.lists().find((item) => item.id === params.get('list'));
+    if (section === 'playlists' && !list) return feedSections.playlists();
+    if (list) feedSections.playlistPage(list);
+    if (section === 'history') feedSections.historyPage();
+    if (query) filters();
 
     const match = (video) => {
       const text = [video.title, video.author, ...(video.topics || [])].join(' ').toLowerCase();
       return query.split(/\s+/).every((word) => text.includes(word));
     };
     const shortPage = section === 'shorts';
-    const items = shortPage
-      ? []
-      : listForSection().filter(
-          (video) => (topic === 'All' || video.topics?.includes(topic)) && match(video)
-        );
-    const showShelf = home && topic === 'All' && !query && library.read('hideShorts') !== '1';
-    const clips =
-      shortPage || showShelf || (home && query && topic === 'All') ? shorts.filter(match) : [];
+    const source = list ? collections.items(list.ids) : listForSection();
+    const items =
+      shortPage || (query && resultType === 'Shorts')
+        ? []
+        : source.filter(
+            (video) =>
+              (topic === 'All' || video.topics?.includes(topic)) &&
+              match(video) &&
+              (!query || matchesDuration(video))
+          );
+    if (channel || section === 'channel') feedSections.channelPage(channel, items);
+    const showShelf =
+      home &&
+      topic === 'All' &&
+      !query &&
+      library.read('showShorts', library.read('hideShorts') === '1' ? '0' : '1') === '1';
+    const matchShorts =
+      home && query && resultType !== 'Videos' && ['any', 'short'].includes(duration);
+    const clips = shortPage || showShelf || matchShorts ? shorts.filter(match) : [];
     const count = items.length + clips.length;
     byId('results-count').textContent = count + (count === 1 ? ' video' : ' videos');
     if (shortPage) library.write('hideShorts', '0');
@@ -187,10 +231,15 @@
         history: 'Videos you watch will appear here.',
         later: 'Choose Save to Watch later from a video menu.',
         liked: 'Like a video to find it here.',
-        videos: 'Choose Create to add a video to your library.',
+        videos: 'Add a YouTube link to your library.',
+        channel: 'Add your first video with a YouTube link.',
+        playlists: 'Open a video menu and choose Save to playlist.',
         subscriptions: 'Subscribe to a channel to see its videos here.',
       };
       empty.hidden = false;
+      const canAdd = !query && !channel && ['channel', 'videos'].includes(section);
+      empty.querySelector('a').hidden = canAdd;
+      addFirst.hidden = !canAdd;
       empty.querySelector('h2').textContent = query ? 'No results found' : 'No videos yet';
       empty.querySelector('p').textContent = query
         ? 'Try another search or choose a different topic.'
@@ -207,6 +256,8 @@
 
   search.addEventListener('input', () => {
     const leavingChannel = Boolean(channel);
+    resultType = 'All';
+    duration = 'any';
     channel = null;
     section = 'home';
     topic = 'All';
@@ -247,11 +298,13 @@
 
   window.addEventListener('hashchange', () => {
     if (location.hash === '#main-content') return;
+    if (location.hash === '#create' || location.hash === '#sync') return;
     readSection();
     refresh();
   });
+  window.addEventListener('preferenceschange', render);
   window.addEventListener('librarychange', () => {
-    if (['later', 'liked', 'library'].includes(section)) render();
+    if (['later', 'liked', 'library', 'playlists', 'history'].includes(section)) render();
   });
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) {

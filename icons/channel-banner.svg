@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" x2="1" y2=".65">
+      <stop stop-color="#070d2c"/><stop offset=".36" stop-color="#251464"/>
+      <stop offset=".7" stop-color="#60195a"/><stop offset="1" stop-color="#160630"/>
+    </linearGradient>
+    <linearGradient id="wave">
+      <stop stop-color="#00d9ff"/><stop offset=".3" stop-color="#a295ff"/>
+      <stop offset=".56" stop-color="#fe48b4"/><stop offset=".85" stop-color="#ff9586"/><stop offset="1" stop-color="#ffd048"/>
+    </linearGradient>
+    <radialGradient id="halo"><stop stop-color="#bd33ff" stop-opacity=".5"/><stop offset="1" stop-color="#bc1fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v260H0z"/>
+  <ellipse cx="580" cy="260" rx="560" ry="280" fill="url(#halo)"/>
+  <g stroke="url(#wave)" fill="none" stroke-width="1.45" opacity=".78">
+    <path d="M-60 50C320 490 570 -210 920 70S1370 420 1680 -180"/>
+    <path d="M-60 60C320 475 570 -195 920 76S1370 407 1680 -170"/>
+    <path d="M-60 70C320 460 570 -180 920 82S1370 394 1680 -160"/>
+    <path d="M-60 80C320 445 570 -165 920 88S1370 381 1680 -150"/>
+    <path d="M-60 90C320 430 570 -150 920 94S1370 368 1680 -140"/>
+    <path d="M-60 100C320 415 570 -135 920 100S1370 355 1680 -130"/>
+    <path d="M-60 110C320 400 570 -120 920 106S1370 342 1680 -120"/>
+    <path d="M-60 120C320 385 570 -105 920 112S1370 329 1680 -110"/>
+    <path d="M-60 130C320 370 570 -90 920 118S1370 316 1680 -100"/>
+    <path d="M-60 140C320 355 570 -75 920 124S1370 303 1680 -90"/>
+    <path d="M-60 150C320 340 570 -60 920 130S1370 290 1680 -80"/>
+    <path d="M-60 160C320 325 570 -45 920 136S1370 277 1680 -70"/>
+    <path d="M-60 170C320 310 570 -30 920 142S1370 264 1680 -60"/>
+    <path d="M-60 180C320 295 570 -15 920 148S1370 251 1680 -50"/>
+    <path d="M-60 190C320 280 570 0 920 154S1370 238 1680 -40"/>
+    <path d="M-60 200C320 265 570 15 920 160S1370 225 1680 -30"/>
+    <path d="M-60 210C320 250 570 30 920 166S1370 212 1680 -20"/>
+    <path d="M-60 220C320 235 570 45 920 172S1370 199 1680 -10"/>
+    <path d="M-60 230C320 220 570 60 920 178S1370 186 1680 0"/>
+    <path d="M-60 240C320 205 570 75 920 184S1370 173 1680 10"/>
+    <path d="M-60 250C320 190 570 90 920 190S1370 160 1680 20"/>
+    <path d="M-60 260C320 175 570 105 920 196S1370 147 1680 30"/>
+    <path d="M-60 270C320 160 570 120 920 202S1370 134 1680 40"/>
+    <path d="M-60 280C320 145 570 135 920 208S1370 121 1680 50"/>
+    <path d="M-60 290C320 130 570 150 920 214S1370 108 1680 60"/>
+  </g>
+</svg>

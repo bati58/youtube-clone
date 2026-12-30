@@ -1,5 +1,5 @@
 window.ui = (() => {
-  const { icon, library, videos } = window;
+  const { icon, library, videos, profiles } = window;
   const byId = (id) => document.getElementById(id);
   const watching = document.body.classList.contains('watch-page');
   const mainLinks = [
@@ -24,13 +24,14 @@ window.ui = (() => {
     ...personalLinks,
     ...exploreLinks,
     ['library', 'You'],
+    ['channel', 'Your channel'],
   ]);
-  const avatar = '<img class="avatar" src="channel-pictures/mychannel.png" alt="" />';
+  const avatar = '<img class="avatar own-avatar" alt="" />';
   const channelUrl = (name) => 'index.html?channel=' + encodeURIComponent(name);
 
   function navLink([section, label]) {
     return `<a class="sidebar-link" data-section="${section}" href="index.html#${section}">
-      ${icon(section)}<span>${label}</span></a>`;
+      ${icon(section === 'channel' ? 'user' : section)}<span>${label}</span></a>`;
   }
 
   byId('site-navigation').innerHTML = `
@@ -46,7 +47,7 @@ window.ui = (() => {
           'back'
         )}</button>
         <form class="search-form" role="search" action="index.html">
-          <input id="search-input" type="search" name="q" autocomplete="off" aria-label="Search" placeholder="Search" />
+          <input id="search-input" maxlength="160" type="search" name="q" autocomplete="off" aria-label="Search" placeholder="Search" />
           <button class="search-button" aria-label="Search" title="Search">${icon(
             'search'
           )}</button>
@@ -80,12 +81,30 @@ window.ui = (() => {
         <a class="group-title" data-section="library" href="index.html#library">You ${icon(
           'next'
         )}</a>
+        ${profiles.signedIn ? navLink(['channel', 'Your channel']) : ''}
         ${personalLinks.map(navLink).join('')}
       </div>
       <div class="nav-group" id="channel-list"></div>
       <div class="nav-group">
         <h2 class="group-title">Explore</h2>
         ${exploreLinks.map(navLink).join('')}
+      </div>
+      <div class="nav-group more-services">
+        <h2 class="group-title">More from YouTube</h2>
+        <a class="sidebar-link" href="https://www.youtube.com/premium" target="_blank" rel="noopener"><img src="icons/favicon.svg" alt="">YouTube Premium</a>
+        <a class="sidebar-link" href="https://studio.youtube.com/" target="_blank" rel="noopener">${icon(
+          'studio'
+        )}YouTube Studio</a>
+        <a class="sidebar-link" href="https://music.youtube.com/" target="_blank" rel="noopener"><img src="icons/youtube-music.svg" alt="">YouTube Music</a>
+      </div>
+      <div class="nav-group">
+        <button class="sidebar-link" id="nav-settings">${icon('settings')}Settings</button>
+        <a class="sidebar-link" href="https://support.google.com/youtube/" target="_blank" rel="noopener">${icon(
+          'help'
+        )}Help</a>
+        <a class="sidebar-link" href="https://github.com/bati58/youtube-clone/issues/new" target="_blank" rel="noopener">${icon(
+          'feedback'
+        )}Send feedback</a>
       </div>
     </nav>
     <nav class="bottom-nav" aria-label="Mobile">
@@ -100,13 +119,8 @@ window.ui = (() => {
       )}</button></div>
       <div id="notifications-list"></div>
     </section>
-    <section class="popover" id="account-panel" aria-label="Account" hidden>
-      <div class="popover-heading">${avatar}Your account</div>
-      <a href="index.html#videos">${icon('videos')}Your videos</a>
-      <a href="index.html#history">${icon('history')}History</a>
-      <button id="theme-button">${icon('theme')}Dark theme<span role="presentation"></span></button>
-      <button id="sync-button">${icon('sync')}Sync to GitHub</button>
-    </section>
+    <div id="account-backdrop" hidden></div>
+    <section class="popover" id="account-panel" aria-label="Account" hidden></section>
     `;
   byId('site-navigation').insertAdjacentHTML(
     'afterend',
@@ -122,16 +136,51 @@ window.ui = (() => {
     toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2800);
   }
 
-  function theme(dark) {
-    document.documentElement.classList.toggle('dark', dark);
-    byId('theme-button').setAttribute('aria-pressed', String(dark));
+  for (const image of document.querySelectorAll('.own-avatar')) image.src = profiles.current.avatar;
+
+  function dialog(title, markup) {
+    closeDrawer();
+    closePopover(true);
+    const modal = document.createElement('dialog');
+    modal.className = 'dialog sheet';
+    modal.setAttribute('aria-label', title);
+    modal.innerHTML = `<button class="icon-button modal-close" aria-label="Close">${icon(
+      'close'
+    )}</button>
+      <h2></h2>${markup}`;
+    modal.querySelector('h2').textContent = title;
+    document.body.append(modal);
+    modal.addEventListener('close', () => modal.remove());
+    modal.querySelector('.modal-close').onclick = () => modal.close();
+    modal.addEventListener('click', (event) => {
+      if (event.target !== modal) return;
+      const rect = modal.getBoundingClientRect();
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      )
+        modal.close();
+    });
+    modal.showModal();
+    return modal;
   }
-  theme(library.read('theme') === 'dark');
-  byId('theme-button').onclick = () => {
-    const dark = !document.documentElement.classList.contains('dark');
-    theme(dark);
-    library.write('theme', dark ? 'dark' : 'light');
-  };
+
+  function confirmAction(title, description, action, callback) {
+    const modal = dialog(
+      title,
+      '<p></p><div class="modal-actions"><button class="pill">Cancel</button><button class="pill primary"></button></div>'
+    );
+    modal.querySelector('p').textContent = description;
+    modal.querySelector('.pill').onclick = () => modal.close();
+    const button = modal.querySelector('.primary');
+    button.textContent = action;
+    button.onclick = () => {
+      modal.close();
+      callback();
+    };
+  }
 
   function channelLink(video) {
     const link = document.createElement('a');
@@ -147,24 +196,35 @@ window.ui = (() => {
     return link;
   }
 
-  const notifications = ['v002', 'v010', 'v001'].map((id) =>
-    videos.find((video) => video.id === id)
-  );
   const badge = document.querySelector('.notifications-count');
-  badge.hidden = library.read('notificationsSeen') === '1';
-  for (const video of notifications) {
-    const link = channelLink(video);
-    link.className = 'notification';
-    link.href = 'watch.html?id=' + video.id;
-    link.querySelector('span').textContent = video.author + ' uploaded ' + video.title;
-    const image = new Image();
-    image.src = video.thumbnail;
-    image.alt = '';
-    link.append(image);
-    byId('notifications-list').append(link);
+  function updateNotifications() {
+    const notifications = videos.filter(library.subscribed).slice(0, 3);
+    const list = byId('notifications-list');
+    list.replaceChildren();
+    badge.textContent = String(notifications.length);
+    badge.hidden =
+      !notifications.length ||
+      library.read('notificationsSeen') === '1' ||
+      library.read('showBadge') === '0';
+    if (!notifications.length)
+      list.innerHTML = '<p class="no-notifications">Subscribe to channels to see updates here.</p>';
+    for (const video of notifications) {
+      const link = channelLink(video);
+      link.className = 'notification';
+      link.href = 'watch.html?id=' + video.id;
+      link.querySelector('span').textContent = video.author + ' uploaded ' + video.title;
+      const image = new Image();
+      image.src = video.thumbnail;
+      image.alt = '';
+      link.append(image);
+      list.append(link);
+    }
+    return notifications;
   }
 
+  let expandedChannels = false;
   function updateChannels() {
+    const notifications = updateNotifications();
     const list = byId('channel-list');
     const channels = library.subscriptions();
     list.hidden = !channels.length;
@@ -172,13 +232,25 @@ window.ui = (() => {
       '<a class="group-title" href="index.html#subscriptions">Subscriptions ' +
       icon('next') +
       '</a>';
-    for (const video of channels) {
+    for (const video of expandedChannels ? channels : channels.slice(0, 5)) {
       const link = channelLink(video);
       if (notifications.includes(video) && !badge.hidden) link.classList.add('unread');
       if (!watching && new URLSearchParams(location.search).get('channel') === video.author) {
         link.setAttribute('aria-current', 'page');
       }
       list.append(link);
+    }
+    if (channels.length > 5) {
+      const toggle = document.createElement('button');
+      toggle.className = 'sidebar-link';
+      toggle.setAttribute('aria-expanded', String(expandedChannels));
+      toggle.innerHTML = icon('down') + (expandedChannels ? 'Show less' : 'Show more');
+      toggle.onclick = () => {
+        expandedChannels = !expandedChannels;
+        updateChannels();
+        list.lastElementChild.focus({ preventScroll: true });
+      };
+      list.append(toggle);
     }
   }
   updateChannels();
@@ -195,7 +267,7 @@ window.ui = (() => {
     );
     menuButton.setAttribute('aria-expanded', String(!document.body.classList.contains('mini')));
     scrim.hidden = !drawer;
-    byId('main-content').inert = drawer;
+    byId('main-content').inert = drawer || document.body.classList.contains('modal-open');
   }
   function closeDrawer() {
     if (document.body.classList.contains('sidebar-open')) {
@@ -220,7 +292,10 @@ window.ui = (() => {
   let activeButton;
   function closePopover(restoreFocus = false) {
     if (!activeButton) return;
-    byId(activeButton.getAttribute('aria-controls')).hidden = true;
+    const panel = byId(activeButton.getAttribute('aria-controls'));
+    panel.hidden = true;
+    byId('account-backdrop').hidden = true;
+    panel.dispatchEvent(new Event('panelclose'));
     activeButton.setAttribute('aria-expanded', 'false');
     if (restoreFocus) activeButton.focus();
     activeButton = null;
@@ -233,14 +308,13 @@ window.ui = (() => {
     const panel = byId(button.getAttribute('aria-controls'));
     activeButton = button;
     panel.hidden = false;
+    byId('account-backdrop').hidden = panel.id !== 'account-panel';
     button.setAttribute('aria-expanded', 'true');
-    panel.querySelector('button, a')?.focus({ preventScroll: true });
+    panel.querySelector('a[href]:not([hidden]), button')?.focus({ preventScroll: true });
   }
 
-  byId('account-button').onclick = () => showPopover(byId('account-button'));
   byId('notifications-button').onclick = () => {
     showPopover(byId('notifications-button'));
-    badge.hidden = true;
     library.write('notificationsSeen', '1');
     updateChannels();
   };
@@ -249,7 +323,7 @@ window.ui = (() => {
     if (!activeButton || activeButton.contains(event.target)) return;
     if (
       event.target.closest('a') ||
-      !byId(activeButton.getAttribute('aria-controls')).contains(event.target)
+      !event.composedPath().includes(byId(activeButton.getAttribute('aria-controls')))
     )
       closePopover();
   });
@@ -258,6 +332,7 @@ window.ui = (() => {
   const form = document.querySelector('.search-form');
   function openSearch() {
     closeDrawer();
+    closePopover();
     document.body.classList.add('searching');
     search.focus();
   }
@@ -269,7 +344,11 @@ window.ui = (() => {
   byId('search-back').onclick = closeSearch;
   form.addEventListener('submit', closeSearch);
   document.addEventListener('keydown', (event) => {
-    if (document.querySelector('.modal[aria-hidden="false"]')) return;
+    if (
+      event.defaultPrevented ||
+      document.querySelector('.modal[aria-hidden="false"], dialog[open]')
+    )
+      return;
     if (event.key === 'Escape') {
       if (activeButton) return closePopover(true);
       closeSearch();
@@ -290,7 +369,7 @@ window.ui = (() => {
     const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Speech) return toast('Voice search is unavailable in this browser.');
     const recognition = new Speech();
-    recognition.lang = 'en-US';
+    recognition.lang = library.read('voiceLanguage', 'en-US');
     recognition.onresult = (event) => {
       search.value = event.results[0][0].transcript;
       form.requestSubmit();
@@ -303,10 +382,11 @@ window.ui = (() => {
   byId('mobile-create').onclick = () => byId('create-button').click();
   if (watching) {
     byId('create-button').onclick = () => location.assign('index.html#create');
-    byId('sync-button').onclick = () => location.assign('index.html#sync');
   }
   return {
     byId,
+    dialog,
+    confirmAction,
     sections,
     channelUrl,
     updateChannels,

@@ -1,8 +1,10 @@
 window.library = (() => {
-  // Keep the existing keys so likes, subscriptions and comments survive the upgrade.
+  const { current, signedIn, prefix } = window.profiles;
+  const storage = () => (signedIn ? localStorage : sessionStorage);
+
   function read(key, fallback = '') {
     try {
-      return localStorage.getItem(key) ?? fallback;
+      return storage().getItem(prefix + key) ?? fallback;
     } catch {
       return fallback;
     }
@@ -19,7 +21,7 @@ window.library = (() => {
 
   function write(key, value) {
     try {
-      localStorage.setItem(key, value);
+      storage().setItem(prefix + key, value);
       return true;
     } catch {
       window.ui?.toast('Could not save changes. Check browser storage or try a smaller thumbnail.');
@@ -56,18 +58,48 @@ window.library = (() => {
       typeof video.title === 'string' &&
       typeof video.author === 'string'
   );
+  for (const video of added) {
+    if (video.owned || video.author === 'Your channel') {
+      video.owned = true;
+      video.author = current.name;
+      video.channelImage = current.avatar;
+    }
+  }
   videos.unshift(...added);
   const catalog = [...videos, ...window.shorts];
   const defaultChannels = new Set(
-    videos.filter((item) => item.subscribed).map((item) => item.author)
+    videos.filter((item) => item.subscribed && current.id === 'default').map((item) => item.author)
   );
 
+  // Profile pictures stay in the profile, even when exporting the catalog.
+  function catalogData(items) {
+    return items.map((video) =>
+      video.owned ? { ...video, channelImage: 'channel-pictures/mychannel.png' } : video
+    );
+  }
+
+  function saveAdded(items) {
+    return write('addedVideos', JSON.stringify(catalogData(items)));
+  }
+
   function add(video) {
-    if (!write('addedVideos', JSON.stringify([video, ...added]))) return false;
+    if (!saveAdded([video, ...added])) return false;
     added.unshift(video);
     videos.unshift(video);
     catalog.unshift(video);
     return true;
+  }
+
+  function removeAdded(video) {
+    if (!added.includes(video) || !saveAdded(added.filter((entry) => entry !== video))) return;
+    removeHistory(video.id);
+    for (const key of ['liked', 'disliked', 'saved', 'comments']) {
+      storage().removeItem(prefix + key + ':' + video.id);
+    }
+    const lists = readList('playlists');
+    for (const list of lists) list.ids = list.ids.filter((id) => id !== video.id);
+    write('playlists', JSON.stringify(lists));
+    location.reload();
   }
 
   function subscribed(video) {
@@ -92,10 +124,32 @@ window.library = (() => {
   }
 
   function recordVisit(video) {
+    if (read('pauseHistory') === '1') return;
     const ids = history()
       .map((item) => item.id)
       .filter((id) => id !== video.id);
     write('history', JSON.stringify([video.id, ...ids]));
+  }
+
+  function removeHistory(id) {
+    const ids = readList('history');
+    const keep = id ? ids.filter((entry) => entry !== id) : [];
+    if (!write('history', JSON.stringify(keep))) return false;
+    for (const entry of id ? [id] : ids) {
+      storage().removeItem(prefix + 'progress:' + entry);
+      storage().removeItem(prefix + 'resume:' + entry);
+    }
+    return true;
+  }
+
+  function setReaction(id, reaction) {
+    const other = reaction === 'liked' ? 'disliked' : 'liked';
+    const active = read(reaction + ':' + id) === '1';
+    if (!active && !write(other + ':' + id, '0')) return;
+    if (!write(reaction + ':' + id, active ? '0' : '1')) return;
+    window.dispatchEvent(new Event('librarychange'));
+    const message = reaction === 'liked' ? 'Added to Liked videos' : 'Disliked video';
+    window.ui.toast(active ? 'Reaction removed' : message);
   }
 
   return {
@@ -106,9 +160,13 @@ window.library = (() => {
     catalog,
     added,
     add,
+    removeAdded,
+    catalogData,
     subscribed,
     subscriptions,
     history,
     recordVisit,
+    removeHistory,
+    setReaction,
   };
 })();

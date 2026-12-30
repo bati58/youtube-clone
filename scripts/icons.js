@@ -1,6 +1,27 @@
 // Shared inline SVGs inherit the foreground color in either theme.
 window.icon = (() => {
   const paths = {
+    edit: 'M4 16 16.5 3.5a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1Zm10-10 4 4',
+    switch: 'M5 8h15l-4-4m3 12H4l4 4M4 8v5m16 3v-5',
+    logout: 'M11 3H4v18h7m-2-9h13l-5-5m5 5-5 5',
+    studio: 'm12 2 9 5v10l-9 5-9-5V7ZM10 9v6l5-3Z',
+    purchases: 'M3 5h18v14H3ZM3 10h18M6 15h5',
+    settings:
+      'm10 2-1 3-2 1-3-.2-2 3.5 2.2 2v1.4l-2.2 2 2 3.5 3-.2 2 1 1 3h4l1-3 2-1 3 .2 2-3.5-2.2-2v-1.4l2.2-2-2-3.5-3 .2-2-1-1-3ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
+    keyboard:
+      'M2 5h20v14H2ZM5 9h.3M9 9h.3M13 9h.3M17 9h.3M6 12h.3M10 12h.3M14 12h.3M18 12h.3M8 15h8',
+    help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9 9a3 3 0 1 1 5 2c-1.5 1-2 1.5-2 3m0 3h.1',
+    feedback: 'M3 3h18v14H8l-5 4ZM12 6v5m0 3h.1',
+    globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c-6 6-6 14 0 20 6-6 6-14 0-20Z',
+    privacy: 'M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6Zm-4 10 3 3 5-6',
+    queue: 'M2 4h14M2 9h8M2 14h6m3-3h11v9H11Z',
+    theater: 'M2 5h20v14H2ZM5 8h14v8H5Z',
+    filter: 'M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7Zm6 10h4v4h-4Z',
+    trash: 'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 5v6m4-6v6',
+    pause: 'M8 5v14m8-14v14',
+    play: 'M6 3v18l15-9Z',
+    sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+    copy: 'M9 8h12v14H9ZM5 17H3V2h12v2',
     menu: 'M3 6h18M3 12h18M3 18h18',
     back: 'M20 12H4m7-7-7 7 7 7',
     next: 'm9 6 6 6-6 6',

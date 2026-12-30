@@ -31,3 +31,14 @@ test('comments persist as text without interpreting markup', () => {
   expect(comments.querySelector('b')).toBeNull();
   expect(window.library.readList('comments:v001')[0].text).toBe('<b>My comment</b>');
 });
+
+test('liking and disliking a video are mutually exclusive', () => {
+  const like = document.getElementById('like-button');
+  const dislike = document.getElementById('dislike-button');
+  dislike.click();
+  expect(like).toHaveAttribute('aria-pressed', 'false');
+  expect(dislike).toHaveAttribute('aria-pressed', 'true');
+  like.click();
+  expect(like).toHaveAttribute('aria-pressed', 'true');
+  expect(dislike).toHaveAttribute('aria-pressed', 'false');
+});

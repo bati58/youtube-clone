@@ -10,12 +10,20 @@
     <link rel="stylesheet" href="styles/header.css" />
     <link rel="stylesheet" href="styles/sidebar.css" />
     <link rel="stylesheet" href="styles/video.css" />
+    <link rel="stylesheet" href="styles/account.css" />
+    <link rel="stylesheet" href="styles/collections.css" />
+    <link rel="stylesheet" href="styles/feed.css" />
     <script src="scripts/videos.js" defer></script>
     <script src="scripts/icons.js" defer></script>
+    <script src="scripts/profiles.js" defer></script>
     <script src="scripts/library.js" defer></script>
     <script src="scripts/ui.js" defer></script>
+    <script src="scripts/account.js" defer></script>
+    <script src="scripts/search.js" defer></script>
+    <script src="scripts/collections.js" defer></script>
     <script src="scripts/cards.js" defer></script>
     <title>YouTube Clone</title>
+    <script src="scripts/sections.js" defer></script>
     <script src="scripts/render.js" defer></script>
     <script src="scripts/create.js" defer></script>
   </head>
@@ -34,12 +42,14 @@
         <button id="next-topics" class="scroll-button" aria-label="More topics" hidden></button>
       </div>
       <h1 id="feed-title" class="visually-hidden">Home</h1>
+      <div id="feed-tools"></div>
       <p id="results-count" class="visually-hidden" aria-live="polite"></p>
       <section class="video-grid" id="video-grid" aria-label="Videos"></section>
       <div class="empty-state" id="empty-state" hidden>
         <h2></h2>
         <p></p>
         <a class="pill" href="index.html">Browse videos</a>
+        <button class="pill primary" id="add-first-video" hidden>Add video</button>
       </div>
       <noscript>Enable JavaScript to browse videos.</noscript>
     </main>
