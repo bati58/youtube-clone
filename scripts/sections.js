@@ -15,6 +15,16 @@ window.feedSections = (() => {
   }
 
   function profileHeader(channel, videos, personal) {
+    if (!channel && profiles.signedIn && (!personal || current.banner)) {
+      tools.innerHTML = `<div class="channel-banner">
+        <img class="banner-image" alt="Channel banner">
+        <button class="pill">${icon('camera')}${
+        current.banner ? 'Edit banner' : 'Add banner'
+      }</button>
+      </div>`;
+      profiles.showBanner(tools.querySelector('img'), current);
+      tools.querySelector('button').onclick = () => account.editProfile('banner');
+    }
     const header = document.createElement('div');
     header.className = 'profile-header';
     header.innerHTML = `<img class="avatar" alt=""><div class="profile-info">
@@ -74,16 +84,6 @@ window.feedSections = (() => {
   function channelPage(channel, videos) {
     if (channel && !videos.length) return;
     title.classList.add('visually-hidden');
-    if (!channel && profiles.signedIn) {
-      tools.innerHTML = `<div class="channel-banner">
-        <img class="banner-image" alt="Channel banner">
-        <button class="pill">${icon('camera')}${
-        current.banner ? 'Edit banner' : 'Add banner'
-      }</button>
-      </div>`;
-      profiles.showBanner(tools.querySelector('img'), current);
-      tools.querySelector('button').onclick = () => account.editProfile('banner');
-    }
     profileHeader(channel, videos, false);
     const tabs = document.createElement('div');
     tabs.className = 'channel-tabs';

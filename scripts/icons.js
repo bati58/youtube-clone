@@ -26,7 +26,6 @@ window.icon = (() => {
     trash: 'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 5v6m4-6v6',
     pause: 'M8 5v14m8-14v14',
     play: 'M6 3v18l15-9Z',
-    sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
     menu: 'M3 6h18M3 12h18M3 18h18',
     back: 'M20 12H4m7-7-7 7 7 7',
     next: 'm9 6 6 6-6 6',

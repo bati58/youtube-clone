@@ -20,7 +20,9 @@ Use a local HTTP server for playback and consistent storage between pages. The s
 
 ## Profiles and privacy
 
-Open **Your channel** and select **Add banner** or **Edit banner** to choose a PNG, JPG or WebP up to 6 MB. Adjust the vertical position in the preview, then select **Save**. Choose **Reset** and save to restore the original banner. You can also change the banner in **Edit profile**.
+Open **Your channel** and select **Add banner** or **Edit banner**. Adjust the vertical position in the preview, then select **Save**. Your custom banner appears on **Your channel** and **You**. Choose **Reset** and save to restore the original banner.
+
+Use **Edit profile** to change your picture and banner together. Choose a PNG, JPG or WebP up to 10 MB per image and check the previews before saving. The browser resizes each image and stores it with the local profile. Use the same browser, profile and site address to see your changes. For example, `localhost:5173`, `127.0.0.1:5173` and GitHub Pages each have separate storage. Clearing site data removes these images.
 
 Select the avatar to edit your name, handle, picture and channel description. **Switch account** lets you add or select a local profile. The original PixelRoots Studio profile retains saved activity from earlier versions. **Sign out** starts a guest session whose activity lasts for the tab. Anyone using this browser can select an existing profile. There is no Google sign-in.
 

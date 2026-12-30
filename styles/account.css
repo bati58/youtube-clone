@@ -187,8 +187,13 @@ body:has(.sheet[open]) {
   background: var(--bg);
 }
 
-.profile-form .form-error {
+.profile-form .form-error,
+.upload-error p {
   color: #e53036;
+}
+
+.upload-error .pill {
+  margin-top: 6px;
 }
 
 .dialog.banner-dialog {

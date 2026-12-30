@@ -37,11 +37,10 @@ test('saving a video through the menu adds it to Watch later', () => {
   search('');
 });
 
-test('theme is stored and the account menu closes with Escape', () => {
+test('the account menu keeps theme controls in Appearance and closes with Escape', () => {
   byId('account-button').click();
-  byId('theme-button').click();
-  expect(document.documentElement).toHaveClass('dark');
-  expect(window.localStorage.getItem('theme')).toBe('dark');
+  expect(byId('theme-button')).toBeNull();
+  expect(document.querySelector('[data-action="appearance"]')).toBeVisible();
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   expect(byId('account-panel')).toHaveAttribute('hidden');
 });

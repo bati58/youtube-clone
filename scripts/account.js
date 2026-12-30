@@ -37,7 +37,6 @@ window.account = (() => {
       <div class="account-identity">
         <img class="avatar" alt="">
         <div><strong></strong><span></span><a href="index.html#channel">View your channel</a></div>
-        <button class="icon-button" id="theme-button"></button>
       </div>
       <div class="account-group">
         ${signedIn ? row('edit', 'Edit profile', 'edit') : ''}
@@ -74,25 +73,16 @@ window.account = (() => {
   sync.className = 'account-row';
   sync.innerHTML = icon('sync') + 'Sync to GitHub';
   if (onWatch) sync.onclick = () => location.assign('index.html#sync');
-  const quickTheme = byId('theme-button');
+
   function appearance() {
     const theme = library.read('theme', 'device');
     const dark = theme === 'dark' || (theme === 'device' && systemTheme.matches);
     document.documentElement.classList.toggle('dark', dark);
-    quickTheme.innerHTML = icon(dark ? 'sun' : 'theme');
-    quickTheme.title = dark ? 'Use light theme' : 'Use dark theme';
-    quickTheme.setAttribute('aria-label', quickTheme.title);
     main.querySelector('[data-action="appearance"] span').textContent =
       'Appearance: ' + themes[theme];
     main.querySelector('[data-action="language"] span').textContent =
       'Voice search: ' + languages[library.read('voiceLanguage', 'en-US')];
   }
-  quickTheme.onclick = () => {
-    if (
-      library.write('theme', document.documentElement.classList.contains('dark') ? 'light' : 'dark')
-    )
-      appearance();
-  };
   systemTheme.addEventListener('change', appearance);
   appearance();
 
@@ -138,14 +128,15 @@ window.account = (() => {
     }
   }
 
+  const imageLimitMB = 10;
+
   // Size local uploads for display before storing them with the profile.
   async function readPicture(file, banner) {
-    const limit = banner ? 6 : 1;
-    if (
-      !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
-      file.size > limit * 1024 * 1024
-    ) {
-      throw new Error(`Choose a PNG, JPG or WebP image up to ${limit} MB.`);
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      throw new Error('Choose a PNG, JPG or WebP image.');
+    }
+    if (file.size > imageLimitMB * 1024 * 1024) {
+      throw new Error(`This file is too large. Choose an image up to ${imageLimitMB} MB.`);
     }
     const url = URL.createObjectURL(file);
     try {
@@ -161,12 +152,21 @@ window.account = (() => {
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL('image/webp', 0.88);
+      const picture = canvas.toDataURL('image/webp', 0.88);
+      if (!picture.startsWith('data:image/')) throw new Error();
+      return picture;
     } catch {
       throw new Error('Could not read this picture. Try a different image.');
     } finally {
       URL.revokeObjectURL(url);
     }
+  }
+
+  function uploadError(field, label) {
+    return `<div class="upload-error" hidden>
+      <p id="${field}-error" role="alert"></p>
+      <button type="button" class="pill">Keep current ${label}</button>
+    </div>`;
   }
 
   function editProfile(mode = 'edit') {
@@ -177,8 +177,9 @@ window.account = (() => {
       : { ...current };
     const details = `
         <div class="avatar-picker"><img class="avatar" alt="Profile picture">
-          <label class="pill">Change picture<input id="avatar-input" type="file" class="visually-hidden" accept="image/png,image/jpeg,image/webp"></label>
+          <label class="pill">Change picture<input id="avatar-input" type="file" class="visually-hidden" accept="image/png,image/jpeg,image/webp" aria-describedby="avatar-error"></label>
         </div>
+        ${uploadError('avatar', 'picture')}
         <label for="display-name">Name</label>
         <input id="display-name" maxlength="50" required autofocus>
         <label for="handle">Handle</label>
@@ -187,19 +188,17 @@ window.account = (() => {
         <textarea id="profile-bio" rows="3" maxlength="240" placeholder="Tell viewers about your channel"></textarea>`;
     const modal = ui.dialog(
       bannerOnly ? 'Channel banner' : adding ? 'Add account' : 'Edit profile',
-      `<p>${
-        bannerOnly
-          ? 'Choose a wide PNG, JPG or WebP image up to 6 MB.'
-          : 'This profile is stored in this browser.'
-      }</p>
+      `<p>Changes are saved in this browser for this site only.</p>
+      <p>PNG, JPG or WebP up to ${imageLimitMB} MB per image.</p>
       <form class="profile-form">
         <img class="banner-image" alt="Channel banner preview">
         <div class="banner-actions">
           <label class="pill">${icon('camera')}<span></span>
-            <input id="banner-input" type="file" class="visually-hidden" accept="image/png,image/jpeg,image/webp">
+            <input id="banner-input" type="file" class="visually-hidden" accept="image/png,image/jpeg,image/webp" aria-describedby="banner-error">
           </label>
           <button type="button" class="pill" id="reset-banner">Reset</button>
         </div>
+        ${uploadError('banner', 'banner')}
         <label class="banner-position">Vertical position<input type="range" min="0" max="100"></label>
         ${bannerOnly ? '' : details}
         <p class="form-error" role="alert"></p>
@@ -235,23 +234,38 @@ window.account = (() => {
       draft.bannerPosition = position.valueAsNumber;
       preview.style.objectPosition = 'center ' + draft.bannerPosition + '%';
     };
+    const uploads = modal.querySelectorAll('[type=file]');
+    function updateSubmit() {
+      submit.disabled = !!modal.querySelector('[type=file]:disabled, .upload-error:not([hidden])');
+    }
+    function clearUploadError(input) {
+      const message = byId(input.getAttribute('aria-describedby'));
+      message.textContent = '';
+      message.parentElement.hidden = true;
+      updateSubmit();
+    }
     reset.onclick = () => {
       delete draft.banner;
       delete draft.bannerPosition;
-      error.textContent = '';
+      clearUploadError(byId('banner-input'));
       renderBanner();
       byId('banner-input').focus();
     };
-    const uploads = modal.querySelectorAll('[type=file]');
     for (const input of uploads) {
+      const message = byId(input.getAttribute('aria-describedby'));
+      const keep = message.parentElement.querySelector('button');
+      keep.onclick = () => {
+        clearUploadError(input);
+        input.focus();
+      };
       input.onchange = async () => {
         const file = input.files[0];
         if (!file) return;
         const banner = input.id === 'banner-input';
         input.value = '';
-        error.textContent = '';
-        const controls = [submit, reset, ...uploads];
+        const controls = [reset, ...uploads];
         controls.forEach((control) => (control.disabled = true));
+        clearUploadError(input);
         try {
           const picture = await readPicture(file, banner);
           if (banner) {
@@ -263,9 +277,12 @@ window.account = (() => {
             avatar.src = picture;
           }
         } catch (err) {
-          error.textContent = err.message;
+          message.textContent = err.message;
+          message.parentElement.hidden = false;
+          keep.focus();
         } finally {
           controls.forEach((control) => (control.disabled = false));
+          updateSubmit();
         }
       };
     }
